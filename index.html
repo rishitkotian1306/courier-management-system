@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwiftRoute — Courier Management System (courier_db)</title>
+  <meta
+    name="description"
+    content="Interactive Courier Management System powered by the courier_db MySQL architecture — 14 relational tables, live parcel tracking, Maharashtra corridor routing, fleet operations, and SQL schema explorer."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Top Reading / Scroll Progress Line -->
+  <div class="scroll-progress-wrap" aria-hidden="true">
+    <div id="scroll-progress" class="scroll-progress-bar"></div>
+  </div>
+
+  <!-- Subtle Ambient Aura -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="aura aura-1"></div>
+    <div class="aura aura-2"></div>
+    <div class="aura aura-3"></div>
+  </div>
+
+  <!-- Navigation Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#overview" class="brand" aria-label="Courier Management System Home">
+        <span class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+            <path d="m3.3 7 8.7 5 8.7-5" />
+            <path d="M12 22V12" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>SwiftRoute</strong>
+          <small>courier_db · MySQL</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="#overview" class="nav-link active">Overview</a>
+        <a href="#tracker" class="nav-link">Live Tracker</a>
+        <a href="#corridor" class="nav-link">Corridor Map</a>
+        <a href="#database" class="nav-link">14 Tables</a>
+        <a href="#operations" class="nav-link">Operations</a>
+        <a href="#sql-docs" class="nav-link">SQL &amp; Schema</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-soft" id="btn-open-sql-modal" title="View full SQL script">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>SQL Script</span>
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-open-booking">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>New Booking</span>
+        </button>
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Menu" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div class="mobile-nav" id="mobile-nav" hidden>
+      <a href="#overview" class="mobile-nav-link">Overview</a>
+      <a href="#tracker" class="mobile-nav-link">Live Tracker</a>
+      <a href="#corridor" class="mobile-nav-link">Corridor Map</a>
+      <a href="#database" class="mobile-nav-link">14 Tables</a>
+      <a href="#operations" class="mobile-nav-link">Operations</a>
+      <a href="#sql-docs" class="mobile-nav-link">SQL &amp; Schema</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- =====================================================================
+         SECTION 1: HERO & OVERVIEW METRICS
+         ===================================================================== -->
+    <section id="overview" class="hero-section">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy reveal">
+            <div class="eyebrow-pill">
+              <span class="pulse-dot"></span>
+              <span>MySQL Relational Architecture · 14 Tables · 72 Live Records</span>
+            </div>
+            <h1 class="hero-title">
+              Precision logistics,
+              <span class="serif-accent">effortlessly</span> orchestrated.
+            </h1>
+            <p class="hero-subtitle">
+              An operational command center and interactive database portal for the
+              <strong>Courier Management System</strong> (<code>courier_db</code>) — unifying customer
+              bookings, Maharashtra hub corridors, fleet dispatch, live tracking, payments, and insurance.
+            </p>
+
+            <!-- Quick Tracking Bar -->
+            <form class="hero-search-card" id="hero-track-form" autocomplete="off">
+              <div class="search-input-wrap">
+                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input
+                  type="text"
+                  id="hero-track-input"
+                  placeholder="Enter Courier ID (301–305) or Customer (e.g. Rahul Sharma)..."
+                  aria-label="Track courier by ID or customer name"
+                />
+              </div>
+              <button type="submit" class="btn btn-primary">Track Shipment</button>
+            </form>
+
+            <div class="quick-pills" aria-label="Sample Courier IDs">
+              <span class="quick-label">Quick inspect:</span>
+              <button type="button" class="chip-btn" data-courier-jump="301">#301 · Mumbai → Pune</button>
+              <button type="button" class="chip-btn" data-courier-jump="302">#302 · Pune → Nashik</button>
+              <button type="button" class="chip-btn" data-courier-jump="303">#303 · Nashik → Thane</button>
+              <button type="button" class="chip-btn" data-courier-jump="304">#304 · Thane → Panvel</button>
+              <button type="button" class="chip-btn" data-courier-jump="305">#305 · Panvel → Mumbai</button>
+            </div>
+          </div>
+
+          <!-- Hero Right Visual Card (Parallax / Subtle Floating) -->
+          <div class="hero-visual reveal" data-delay="120" id="hero-parallax-card">
+            <div class="dispatch-preview-card">
+              <div class="preview-header">
+                <div>
+                  <span class="mini-label">Active Corridor Ring</span>
+                  <h3>Maharashtra Express Loop</h3>
+                </div>
+                <span class="status-pill status-active">5 Hubs Online</span>
+              </div>
+
+              <div class="corridor-loop-list" id="hero-corridor-list">
+                <!-- Populated by JS from Couriers + Shipments + Tracking + Routes -->
+              </div>
+
+              <div class="preview-footer">
+                <div class="preview-stat">
+                  <span>Total Cargo</span>
+                  <strong id="hero-total-weight">16.5 kg</strong>
+                </div>
+                <div class="preview-stat">
+                  <span>Network Span</span>
+                  <strong id="hero-total-distance">636.0 km</strong>
+                </div>
+                <div class="preview-stat">
+                  <span>Insured Value</span>
+                  <strong id="hero-total-insurance">₹75,000</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Strip -->
+        <div class="kpi-grid" id="kpi-grid">
+          <article class="kpi-card reveal" data-delay="0">
+            <div class="kpi-top">
+              <span class="kpi-label">Database Tables</span>
+              <span class="kpi-icon kpi-teal">14</span>
+            </div>
+            <div class="kpi-value" data-count="14">14</div>
+            <p class="kpi-note">Normalized entities in <code>courier_db</code></p>
+          </article>
+
+          <article class="kpi-card reveal" data-delay="70">
+            <div class="kpi-top">
+              <span class="kpi-label">Stored Records</span>
+              <span class="kpi-icon kpi-indigo">SQL</span>
+            </div>
+            <div class="kpi-value" data-count="72" id="kpi-total-records">72</div>
+            <p class="kpi-note">Verified rows across all tables</p>
+          </article>
+
+          <article class="kpi-card reveal" data-delay="140">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Revenue</span>
+              <span class="kpi-icon kpi-amber">₹</span>
+            </div>
+            <div class="kpi-value" data-count="3050" data-prefix="₹" id="kpi-total-revenue">₹3,050</div>
+            <p class="kpi-note">UPI ₹1,100 · Cash ₹1,650 · Card ₹300</p>
+          </article>
+
+          <article class="kpi-card reveal" data-delay="210">
+            <div class="kpi-top">
+              <span class="kpi-label">Fleet Capacity</span>
+              <span class="kpi-icon kpi-teal">KG</span>
+            </div>
+            <div class="kpi-value" data-count="3750" data-suffix=" kg">3,750 kg</div>
+            <p class="kpi-note">5 vehicles (Trucks, Vans &amp; Bike)</p>
+          </article>
+
+          <article class="kpi-card reveal" data-delay="280">
+            <div class="kpi-top">
+              <span class="kpi-label">Service Rating</span>
+              <span class="kpi-icon kpi-amber">★</span>
+            </div>
+            <div class="kpi-value" data-count="4.2" data-decimals="1" data-suffix=" / 5">4.2 / 5</div>
+            <p class="kpi-note">Across 5 customer feedback entries</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 2: LIVE 360° COURIER TRACKER & SHIPMENT INSPECTOR
+         ===================================================================== -->
+    <section id="tracker" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="section-kicker">360° Relational Join View</span>
+            <h2 class="section-title">Live Courier Tracker &amp; Shipment Dossier</h2>
+          </div>
+          <p class="section-desc">
+            Select any booking to inspect its synchronized record across <strong>Couriers</strong>,
+            <strong>Customers</strong>, <strong>Shipments</strong>, <strong>Routes</strong>,
+            <strong>Tracking</strong>, <strong>Delivery</strong>, <strong>Payments</strong>,
+            <strong>Insurance</strong>, <strong>Feedback</strong>, and <strong>Complaints</strong>.
+          </p>
+        </div>
+
+        <div class="tracker-shell reveal" data-delay="80">
+          <!-- Left Selector List -->
+          <aside class="tracker-sidebar" aria-label="Select a courier booking">
+            <div class="tracker-sidebar-head">
+              <span>All Bookings</span>
+              <span class="count-badge" id="tracker-count">5</span>
+            </div>
+            <div class="courier-selector-list" id="courier-selector-list">
+              <!-- Populated by JS -->
+            </div>
+          </aside>
+
+          <!-- Right Detailed Dossier -->
+          <div class="tracker-detail" id="tracker-detail">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 3: MAHARASHTRA CORRIDOR MAP & BRANCH NETWORK
+         ===================================================================== -->
+    <section id="corridor" class="section section-tinted">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="section-kicker">Branches &amp; Routes Tables</span>
+            <h2 class="section-title">Maharashtra Express Corridor Network</h2>
+          </div>
+          <p class="section-desc">
+            Click any regional hub or route arc to inspect branch pincodes, assigned
+            <code>Delivery_Staff</code> availability, and active courier dispatches.
+          </p>
+        </div>
+
+        <div class="corridor-layout">
+          <!-- Interactive SVG Network Map -->
+          <div class="map-card reveal" data-delay="60">
+            <div class="map-card-header">
+              <div>
+                <span class="mini-label">Interactive Topology</span>
+                <h3>5 Regional Branches · 636.0 km Total Route Distance</h3>
+              </div>
+              <span class="map-legend">
+                <i class="legend-dot active"></i> Active Hub
+                <i class="legend-line"></i> Route Corridor
+              </span>
+            </div>
+
+            <div class="svg-map-wrap">
+              <svg viewBox="0 0 760 440" class="corridor-svg" role="img" aria-label="Maharashtra courier branch corridor map">
+                <defs>
+                  <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#2A6B67" stop-opacity="0.35" />
+                    <stop offset="50%" stop-color="#2A6B67" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="#B27B43" stop-opacity="0.7" />
+                  </linearGradient>
+                  <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="4" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                  </filter>
+                </defs>
+
+                <!-- Subtle Decorative Grid -->
+                <g class="map-grid" opacity="0.35">
+                  <line x1="0" y1="110" x2="760" y2="110" stroke="#D8D4CA" stroke-dasharray="4 6" />
+                  <line x1="0" y1="220" x2="760" y2="220" stroke="#D8D4CA" stroke-dasharray="4 6" />
+                  <line x1="0" y1="330" x2="760" y2="330" stroke="#D8D4CA" stroke-dasharray="4 6" />
+                  <line x1="190" y1="0" x2="190" y2="440" stroke="#D8D4CA" stroke-dasharray="4 6" />
+                  <line x1="380" y1="0" x2="380" y2="440" stroke="#D8D4CA" stroke-dasharray="4 6" />
+                  <line x1="570" y1="0" x2="570" y2="440" stroke="#D8D4CA" stroke-dasharray="4 6" />
+                </g>
+
+                <!-- Curved Route Corridors -->
+                <!-- 1201: Mumbai (145,215) -> Pune (435,340) : 150.5 km -->
+                <path id="arc-301" data-route="1201" class="route-arc" d="M 145 215 Q 250 325 435 340" />
+                <!-- 1202: Pune (435,340) -> Nashik (595,115) : 210.0 km -->
+                <path id="arc-302" data-route="1202" class="route-arc" d="M 435 340 Q 570 265 595 115" />
+                <!-- 1203: Nashik (595,115) -> Thane (275,110) : 175.5 km -->
+                <path id="arc-303" data-route="1203" class="route-arc" d="M 595 115 Q 435 45 275 110" />
+                <!-- 1204: Thane (275,110) -> Panvel (255,285) : 45.0 km -->
+                <path id="arc-304" data-route="1204" class="route-arc" d="M 275 110 Q 305 198 255 285" />
+                <!-- 1205: Panvel (255,285) -> Mumbai (145,215) : 55.0 km -->
+                <path id="arc-305" data-route="1205" class="route-arc" d="M 255 285 Q 175 278 145 215" />
+
+                <!-- Distance Labels -->
+                <g class="route-labels">
+                  <g transform="translate(278,302)">
+                    <rect x="-36" y="-12" width="72" height="22" rx="11" class="dist-pill" />
+                    <text text-anchor="middle" y="3">150.5 km</text>
+                  </g>
+                  <g transform="translate(550,236)">
+                    <rect x="-36" y="-12" width="72" height="22" rx="11" class="dist-pill" />
+                    <text text-anchor="middle" y="3">210.0 km</text>
+                  </g>
+                  <g transform="translate(435,70)">
+                    <rect x="-36" y="-12" width="72" height="22" rx="11" class="dist-pill" />
+                    <text text-anchor="middle" y="3">175.5 km</text>
+                  </g>
+                  <g transform="translate(310,196)">
+                    <rect x="-32" y="-12" width="64" height="22" rx="11" class="dist-pill" />
+                    <text text-anchor="middle" y="3">45.0 km</text>
+                  </g>
+                  <g transform="translate(178,274)">
+                    <rect x="-32" y="-12" width="64" height="22" rx="11" class="dist-pill" />
+                    <text text-anchor="middle" y="3">55.0 km</text>
+                  </g>
+                </g>
+
+                <!-- Branch Nodes -->
+                <g class="hub-node active" data-branch="201" transform="translate(145,215)" tabindex="0" role="button" aria-label="Main Branch Mumbai">
+                  <circle r="24" class="hub-halo" />
+                  <circle r="11" class="hub-core" />
+                  <text y="-22" text-anchor="middle" class="hub-title">Mumbai</text>
+                  <text y="34" text-anchor="middle" class="hub-sub">Main Branch · 400001</text>
+                </g>
+
+                <g class="hub-node" data-branch="204" transform="translate(275,110)" tabindex="0" role="button" aria-label="Thane Branch">
+                  <circle r="22" class="hub-halo" />
+                  <circle r="10" class="hub-core" />
+                  <text y="-20" text-anchor="middle" class="hub-title">Thane</text>
+                  <text y="32" text-anchor="middle" class="hub-sub">Thane Branch · 400601</text>
+                </g>
+
+                <g class="hub-node" data-branch="203" transform="translate(595,115)" tabindex="0" role="button" aria-label="Nashik Branch">
+                  <circle r="22" class="hub-halo" />
+                  <circle r="10" class="hub-core" />
+                  <text y="-20" text-anchor="middle" class="hub-title">Nashik</text>
+                  <text y="32" text-anchor="middle" class="hub-sub">Nashik Branch · 422001</text>
+                </g>
+
+                <g class="hub-node" data-branch="202" transform="translate(435,340)" tabindex="0" role="button" aria-label="Pune Branch">
+                  <circle r="22" class="hub-halo" />
+                  <circle r="10" class="hub-core" />
+                  <text y="-20" text-anchor="middle" class="hub-title">Pune</text>
+                  <text y="32" text-anchor="middle" class="hub-sub">Pune Branch · 411001</text>
+                </g>
+
+                <g class="hub-node" data-branch="205" transform="translate(255,285)" tabindex="0" role="button" aria-label="Panvel Branch">
+                  <circle r="22" class="hub-halo" />
+                  <circle r="10" class="hub-core" />
+                  <text y="-20" text-anchor="middle" class="hub-title">Panvel</text>
+                  <text y="32" text-anchor="middle" class="hub-sub">Panvel Branch · 410206</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Branch Inspector Panel -->
+          <div class="branch-inspector reveal" data-delay="140" id="branch-inspector">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 4: ALL 14 TABLES — INTERACTIVE DATABASE EXPLORER
+         ===================================================================== -->
+    <section id="database" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="section-kicker">Complete MySQL Dataset</span>
+            <h2 class="section-title">14-Table Interactive Database Explorer</h2>
+          </div>
+          <p class="section-desc">
+            Browse every table, column data type, and exact record from <code>courier_db</code>.
+            Search across fields, sort any column, or toggle to inspect the exact <code>CREATE TABLE</code>
+            and <code>INSERT INTO</code> statements.
+          </p>
+        </div>
+
+        <div class="db-explorer reveal" data-delay="80">
+          <!-- Table Picker Tabs -->
+          <div class="db-sidebar" role="tablist" aria-label="Database Tables">
+            <div class="db-sidebar-title">courier_db (14 Tables)</div>
+            <div id="db-table-list" class="db-table-list">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Active Table Viewport -->
+          <div class="db-viewport">
+            <div class="db-toolbar">
+              <div class="db-table-meta">
+                <div class="db-title-row">
+                  <span class="section-tag" id="db-section-tag">4.1</span>
+                  <h3 id="db-table-title">Customers</h3>
+                  <span class="row-count-pill" id="db-row-count">5 rows</span>
+                </div>
+                <p id="db-table-desc" class="db-table-desc"></p>
+              </div>
+
+              <div class="db-controls">
+                <div class="db-search-wrap">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input type="search" id="db-search-input" placeholder="Filter rows..." aria-label="Filter table rows" />
+                </div>
+                <div class="segmented-control" role="group" aria-label="Table view mode">
+                  <button type="button" class="seg-btn active" data-view="table">Data Grid</button>
+                  <button type="button" class="seg-btn" data-view="sql">SQL Code</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Column Schema Badges -->
+            <div class="schema-pill-strip" id="db-schema-strip"></div>
+
+            <!-- Data Table View -->
+            <div id="db-data-panel" class="db-table-scroll">
+              <table class="data-table" id="db-data-table">
+                <thead id="db-thead"></thead>
+                <tbody id="db-tbody"></tbody>
+              </table>
+            </div>
+
+            <!-- SQL View -->
+            <div id="db-sql-panel" class="db-sql-panel" hidden>
+              <div class="sql-block-card">
+                <div class="sql-block-head">
+                  <span>CREATE TABLE Definition</span>
+                  <button type="button" class="btn-copy" data-copy-target="db-create-sql">Copy</button>
+                </div>
+                <pre><code id="db-create-sql"></code></pre>
+              </div>
+              <div class="sql-block-card">
+                <div class="sql-block-head">
+                  <span>INSERT INTO Statements</span>
+                  <button type="button" class="btn-copy" data-copy-target="db-insert-sql">Copy</button>
+                </div>
+                <pre><code id="db-insert-sql"></code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 5: OPERATIONS — FLEET, STAFF, EMPLOYEES, FEEDBACK & ANALYTICS
+         ===================================================================== -->
+    <section id="operations" class="section section-tinted">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="section-kicker">Operational Intelligence</span>
+            <h2 class="section-title">Fleet, Workforce &amp; Customer Experience</h2>
+          </div>
+          <p class="section-desc">
+            Real-time operational insights synthesized from <strong>Vehicles</strong>,
+            <strong>Employees</strong>, <strong>Delivery_Staff</strong>, <strong>Payments</strong>,
+            <strong>Insurance</strong>, <strong>Feedback</strong>, and <strong>Complaints</strong>.
+          </p>
+        </div>
+
+        <div class="ops-bento">
+          <!-- Card 1: Fleet Vehicles -->
+          <article class="ops-card reveal" data-delay="0">
+            <div class="ops-card-head">
+              <div>
+                <span class="mini-label">Vehicles Table (4.7)</span>
+                <h3>Transport Fleet · 3,750 kg Total Capacity</h3>
+              </div>
+              <span class="soft-pill">5 Registered</span>
+            </div>
+            <div id="ops-fleet-list" class="ops-list"></div>
+          </article>
+
+          <!-- Card 2: Payments & Insurance Breakdown -->
+          <article class="ops-card reveal" data-delay="80">
+            <div class="ops-card-head">
+              <div>
+                <span class="mini-label">Payments &amp; Insurance (4.6 · 4.14)</span>
+                <h3>Revenue &amp; Risk Coverage</h3>
+              </div>
+              <span class="soft-pill">₹3,050 / ₹75,000</span>
+            </div>
+            <div id="ops-finance-panel" class="finance-panel"></div>
+          </article>
+
+          <!-- Card 3: Employees & Delivery Staff -->
+          <article class="ops-card reveal" data-delay="160">
+            <div class="ops-card-head">
+              <div>
+                <span class="mini-label">Employees &amp; Delivery_Staff (4.2 · 4.8)</span>
+                <h3>Team Directory &amp; Field Availability</h3>
+              </div>
+              <span class="soft-pill">12 Personnel</span>
+            </div>
+            <div id="ops-team-panel" class="team-panel"></div>
+          </article>
+
+          <!-- Card 4: Feedback & Complaints -->
+          <article class="ops-card reveal" data-delay="240">
+            <div class="ops-card-head">
+              <div>
+                <span class="mini-label">Feedback &amp; Complaints (4.11 · 4.12)</span>
+                <h3>Service Quality &amp; Resolution Log</h3>
+              </div>
+              <span class="soft-pill">4.2 ★ Avg</span>
+            </div>
+            <div id="ops-cx-panel" class="cx-panel"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 6: SQL ARCHITECTURE, CONSTRAINTS & QUERY LAB
+         ===================================================================== -->
+    <section id="sql-docs" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="section-kicker">Database Engineering</span>
+            <h2 class="section-title">SQL Constraints, Relations &amp; Interactive Query Lab</h2>
+          </div>
+          <p class="section-desc">
+            Inspect the four <code>ALTER TABLE</code> constraints from Section 6 of the project
+            documentation and run live relational queries against <code>courier_db</code>.
+          </p>
+        </div>
+
+        <!-- Constraints Grid -->
+        <div class="constraints-grid" id="constraints-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Interactive SQL Query Runner -->
+        <div class="query-lab reveal" data-delay="120">
+          <div class="query-lab-head">
+            <div>
+              <span class="mini-label">Interactive SQL Sandbox</span>
+              <h3>courier_db Query Runner</h3>
+            </div>
+            <div class="preset-queries" id="preset-queries">
+              <button type="button" class="chip-btn active" data-query="joined">Full Courier Join</button>
+              <button type="button" class="chip-btn" data-query="high_value">Payments &ge; ₹600</button>
+              <button type="button" class="chip-btn" data-query="available_staff">Available Staff + Branches</button>
+              <button type="button" class="chip-btn" data-query="insured_routes">Routes &amp; Insurance</button>
+            </div>
+          </div>
+
+          <div class="query-lab-body">
+            <div class="query-editor-box">
+              <pre><code id="query-sql-display"></code></pre>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-run-query">Run Query</button>
+            </div>
+            <div class="query-result-box">
+              <div class="query-result-meta" id="query-result-meta"></div>
+              <div class="db-table-scroll">
+                <table class="data-table" id="query-result-table">
+                  <thead id="query-result-thead"></thead>
+                  <tbody id="query-result-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       FOOTER & PROJECT TEAM
+       ===================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top reveal">
+        <div class="footer-about">
+          <div class="brand">
+            <span class="brand-mark">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                <path d="m3.3 7 8.7 5 8.7-5" />
+                <path d="M12 22V12" />
+              </svg>
+            </span>
+            <span class="brand-text">
+              <strong>Courier Management System</strong>
+              <small>MySQL DBMS Project · courier_db</small>
+            </span>
+          </div>
+          <p>
+            Organized storage and rapid retrieval of courier operations across 14 relational tables:
+            Customers, Employees, Branches, Couriers, Shipments, Payments, Vehicles, Delivery_Staff,
+            Tracking, Delivery, Complaints, Feedback, Routes, and Insurance.
+          </p>
+          <a href="courier_db.sql" download="courier_db.sql" class="btn btn-soft">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Download courier_db.sql</span>
+          </a>
+        </div>
+
+        <div class="footer-members">
+          <h4>Project Members</h4>
+          <div class="members-grid" id="footer-members-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>Built from <code>Courier_Management_System_Documentation_Revised.docx</code></span>
+        <span>All 14 MySQL tables &amp; 72 baseline records verified</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       MODAL: NEW COURIER BOOKING SIMULATOR
+       ===================================================================== -->
+  <div class="modal-backdrop" id="booking-modal" hidden role="dialog" aria-modal="true" aria-labelledby="booking-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="mini-label">Interactive Simulation</span>
+          <h3 id="booking-modal-title">Book New Courier Shipment</h3>
+        </div>
+        <button type="button" class="icon-close" id="close-booking-modal" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="new-booking-form" class="modal-form">
+        <div class="form-row-2">
+          <label>
+            <span>Sender (Customers)</span>
+            <select id="book-sender" required></select>
+          </label>
+          <label>
+            <span>Receiver (Customers)</span>
+            <select id="book-receiver" required></select>
+          </label>
+        </div>
+        <div class="form-row-3">
+          <label>
+            <span>Weight (kg) <em>NOT NULL</em></span>
+            <input type="number" id="book-weight" min="0.5" max="500" step="0.5" value="3.5" required />
+          </label>
+          <label>
+            <span>Amount (₹)</span>
+            <input type="number" id="book-amount" min="100" step="50" value="650" required />
+          </label>
+          <label>
+            <span>Payment Mode <em>DEFAULT 'Cash'</em></span>
+            <select id="book-mode">
+              <option value="UPI">UPI</option>
+              <option value="Cash" selected>Cash (Default)</option>
+              <option value="Card">Card</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row-2">
+          <label>
+            <span>Insurance Provider</span>
+            <select id="book-insurer">
+              <option value="LIC">LIC (₹10,000)</option>
+              <option value="HDFC Ergo">HDFC Ergo (₹15,000)</option>
+              <option value="ICICI Lombard">ICICI Lombard (₹12,000)</option>
+              <option value="Bajaj Allianz">Bajaj Allianz (₹20,000)</option>
+              <option value="Tata AIG">Tata AIG (₹18,000)</option>
+            </select>
+          </label>
+          <label>
+            <span>Assign Delivery Staff</span>
+            <select id="book-staff" required></select>
+          </label>
+        </div>
+
+        <div class="sql-preview-mini">
+          <span class="mini-label">Generated MySQL Statements Preview</span>
+          <pre><code id="book-sql-preview"></code></pre>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-soft" id="cancel-booking-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Insert into Live Database</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: FULL SQL SCRIPT VIEWER
+       ===================================================================== -->
+  <div class="modal-backdrop" id="sql-modal" hidden role="dialog" aria-modal="true" aria-labelledby="sql-modal-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <div>
+          <span class="mini-label">Complete Schema &amp; Seed Script</span>
+          <h3 id="sql-modal-title">courier_db.sql</h3>
+        </div>
+        <div class="modal-head-actions">
+          <button type="button" class="btn btn-soft btn-sm" id="copy-full-sql">Copy All SQL</button>
+          <button type="button" class="icon-close" id="close-sql-modal" aria-label="Close modal">&times;</button>
+        </div>
+      </div>
+      <div class="full-sql-body">
+        <pre><code id="full-sql-code"></code></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
