@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login &amp; Sign Up — SwiftRoute Courier Management System</title>
+  <meta
+    name="description"
+    content="Sign in or create a SwiftRoute account to access shipment tracking, courier bookings, and the Courier Management System dashboard."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body>
+  <div class="auth-shell">
+    <!-- ===================================================================
+         LEFT BRAND & LOGISTICS PANEL
+         =================================================================== -->
+    <aside class="auth-brand-panel">
+      <div class="panel-bg-grid" aria-hidden="true"></div>
+      <div class="panel-glow" aria-hidden="true"></div>
+
+      <div class="panel-inner">
+        <div class="panel-top">
+          <a href="index.html" class="brand" aria-label="Back to SwiftRoute Home">
+            <span class="brand-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+                <path d="M15 18H9" />
+                <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+                <circle cx="17" cy="18" r="2" />
+                <circle cx="7" cy="18" r="2" />
+              </svg>
+            </span>
+            <span class="brand-text">
+              <strong>SwiftRoute</strong>
+              <small>Courier Management System</small>
+            </span>
+          </a>
+
+          <a href="index.html" class="back-home-link">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+            <span>Back to Home</span>
+          </a>
+        </div>
+
+        <div class="panel-copy">
+          <span class="panel-pill">
+            <span class="pill-dot"></span>
+            SwiftRoute Portal Access
+          </span>
+          <h1>Manage Every Dispatch From One Hub.</h1>
+          <p>
+            Sign in or register an account to access live parcel tracking, courier bookings,
+            Maharashtra hub routing, and the 14-table <code>courier_db</code> dashboard.
+          </p>
+
+          <div class="panel-highlights">
+            <div class="highlight-card">
+              <strong>5 Hubs</strong>
+              <span>Mumbai, Pune, Nashik, Thane &amp; Panvel</span>
+            </div>
+            <div class="highlight-card">
+              <strong>14 Tables</strong>
+              <span>Normalized MySQL architecture</span>
+            </div>
+            <div class="highlight-card">
+              <strong>360° View</strong>
+              <span>Shipments, payments &amp; insurance</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <span>Prefer to explore right away?</span>
+          <a href="dashboard.html" class="guest-dashboard-link">
+            Open Dashboard Without Signing In &rarr;
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===================================================================
+         RIGHT AUTHENTICATION WORKSPACE
+         =================================================================== -->
+    <main class="auth-main">
+      <div class="auth-card">
+        <!-- Mobile Top Bar -->
+        <div class="mobile-auth-header">
+          <a href="index.html" class="brand mobile-brand">
+            <span class="brand-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+                <path d="M15 18H9" />
+                <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+                <circle cx="17" cy="18" r="2" />
+                <circle cx="7" cy="18" r="2" />
+              </svg>
+            </span>
+            <span class="brand-text">
+              <strong>SwiftRoute</strong>
+              <small>Courier Portal</small>
+            </span>
+          </a>
+          <a href="index.html" class="mobile-home-btn">Home</a>
+        </div>
+
+        <!-- Active Session Banner (shown if already signed in) -->
+        <div class="session-banner" id="session-banner" hidden>
+          <div>
+            <span class="session-label">Active Local Session</span>
+            <strong id="session-user-summary"></strong>
+          </div>
+          <div class="session-actions">
+            <a href="dashboard.html" class="btn btn-primary btn-sm">Go to Dashboard</a>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-sign-out">Sign Out</button>
+          </div>
+        </div>
+
+        <!-- Mode Tabs -->
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button
+            type="button"
+            class="auth-tab active"
+            id="tab-login"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-login"
+            data-auth-tab="login"
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            class="auth-tab"
+            id="tab-signup"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-signup"
+            data-auth-tab="signup"
+          >
+            Create Account
+          </button>
+        </div>
+
+        <!-- ===============================================================
+             PANEL 1: SIGN IN FORM
+             =============================================================== -->
+        <section id="panel-login" class="auth-panel" role="tabpanel" aria-labelledby="tab-login">
+          <div class="panel-heading">
+            <h2>Welcome back</h2>
+            <p>Sign in with your SwiftRoute credentials to open your dashboard.</p>
+          </div>
+
+          <form id="login-form" class="auth-form" novalidate>
+            <div class="form-group">
+              <label for="login-email">Email Address</label>
+              <div class="input-wrap">
+                <svg class="input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+                <input
+                  type="email"
+                  id="login-email"
+                  name="email"
+                  placeholder="name@company.com"
+                  autocomplete="email"
+                  required
+                />
+              </div>
+              <span class="field-error" id="err-login-email"></span>
+            </div>
+
+            <div class="form-group">
+              <div class="label-row">
+                <label for="login-password">Password</label>
+                <button type="button" class="text-link" id="btn-forgot-password">Forgot password?</button>
+              </div>
+              <div class="input-wrap">
+                <svg class="input-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                <input
+                  type="password"
+                  id="login-password"
+                  name="password"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="toggle-pw"
+                  data-toggle-pw="login-password"
+                  aria-label="Show or hide password"
+                >
+                  Show
+                </button>
+              </div>
+              <span class="field-error" id="err-login-password"></span>
+            </div>
+
+            <div class="form-options">
+              <label class="checkbox-label">
+                <input type="checkbox" id="login-remember" checked />
+                <span>Keep me signed in on this browser</span>
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="btn-login-submit">
+              <span>Sign In to Dashboard</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </button>
+
+            <div class="auth-feedback" id="login-feedback" role="status" aria-live="polite" hidden></div>
+          </form>
+
+          <div class="auth-divider"><span>or</span></div>
+
+          <a href="dashboard.html" class="btn btn-outline btn-block">
+            Continue as Guest to Dashboard
+          </a>
+
+          <p class="auth-switch-note">
+            New to SwiftRoute?
+            <button type="button" class="text-link" data-switch-tab="signup">Create an account</button>
+          </p>
+        </section>
+
+        <!-- ===============================================================
+             PANEL 2: SIGN UP FORM
+             =============================================================== -->
+        <section id="panel-signup" class="auth-panel" role="tabpanel" aria-labelledby="tab-signup" hidden>
+          <div class="panel-heading">
+            <h2>Create your SwiftRoute account</h2>
+            <p>Register as a customer or regional operations member in seconds.</p>
+          </div>
+
+          <form id="signup-form" class="auth-form" novalidate>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="signup-name">Full Name</label>
+                <input
+                  type="text"
+                  id="signup-name"
+                  name="name"
+                  placeholder="e.g. Rahul Sharma"
+                  autocomplete="name"
+                  required
+                />
+                <span class="field-error" id="err-signup-name"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="signup-phone">Phone Number</label>
+                <input
+                  type="tel"
+                  id="signup-phone"
+                  name="phone"
+                  placeholder="10-digit mobile number"
+                  autocomplete="tel"
+                  required
+                />
+                <span class="field-error" id="err-signup-phone"></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="signup-email">Email Address</label>
+              <input
+                type="email"
+                id="signup-email"
+                name="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+              />
+              <span class="field-error" id="err-signup-email"></span>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="signup-role">Account Role</label>
+                <select id="signup-role" name="role">
+                  <option value="Customer">Customer</option>
+                  <option value="Operations Staff">Operations Staff</option>
+                  <option value="Delivery Manager">Delivery Manager</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="signup-branch">Preferred Hub</label>
+                <select id="signup-branch" name="branch">
+                  <option value="Mumbai">Mumbai (400001)</option>
+                  <option value="Pune">Pune (411001)</option>
+                  <option value="Nashik">Nashik (422001)</option>
+                  <option value="Thane">Thane (400601)</option>
+                  <option value="Panvel">Panvel (410206)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="signup-password">Password</label>
+                <div class="input-wrap">
+                  <input
+                    type="password"
+                    id="signup-password"
+                    name="password"
+                    placeholder="Min. 6 characters"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="toggle-pw"
+                    data-toggle-pw="signup-password"
+                    aria-label="Show or hide password"
+                  >
+                    Show
+                  </button>
+                </div>
+                <div class="pw-strength" aria-live="polite">
+                  <div class="pw-strength-bar" id="pw-strength-bar"></div>
+                </div>
+                <span class="pw-strength-text" id="pw-strength-text"></span>
+                <span class="field-error" id="err-signup-password"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="signup-confirm">Confirm Password</label>
+                <div class="input-wrap">
+                  <input
+                    type="password"
+                    id="signup-confirm"
+                    name="confirm"
+                    placeholder="Re-enter password"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="toggle-pw"
+                    data-toggle-pw="signup-confirm"
+                    aria-label="Show or hide confirm password"
+                  >
+                    Show
+                  </button>
+                </div>
+                <span class="field-error" id="err-signup-confirm"></span>
+              </div>
+            </div>
+
+            <div class="form-options">
+              <label class="checkbox-label">
+                <input type="checkbox" id="signup-terms" required />
+                <span>I understand accounts are stored locally in this browser for portal access.</span>
+              </label>
+              <span class="field-error" id="err-signup-terms"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="btn-signup-submit">
+              <span>Create Account &amp; Open Dashboard</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </button>
+
+            <div class="auth-feedback" id="signup-feedback" role="status" aria-live="polite" hidden></div>
+          </form>
+
+          <p class="auth-switch-note">
+            Already have an account?
+            <button type="button" class="text-link" data-switch-tab="login">Sign in instead</button>
+          </p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/auth.js"></script>
+</body>
+</html>
