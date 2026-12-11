@@ -378,5 +378,22 @@
         showFeedback($("#login-feedback"), "info", "You have signed out of your local session.");
       });
     }
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduced) {
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest(".btn");
+        if (!btn) return;
+        const circle = document.createElement("span");
+        const diameter = Math.max(btn.clientWidth, btn.clientHeight);
+        const rect = btn.getBoundingClientRect();
+        circle.className = "ripple-circle";
+        circle.style.width = circle.style.height = `${diameter}px`;
+        circle.style.left = `${e.clientX - rect.left - diameter / 2}px`;
+        circle.style.top = `${e.clientY - rect.top - diameter / 2}px`;
+        btn.appendChild(circle);
+        setTimeout(() => circle.remove(), 580);
+      });
+    }
   });
 })();

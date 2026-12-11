@@ -17,6 +17,15 @@
   <link rel="stylesheet" href="css/landing.css" />
 </head>
 <body>
+  <!-- Smooth Page Loader -->
+  <div class="page-loader" id="landing-loader" aria-hidden="true">
+    <div class="loader-inner">
+      <div class="loader-spinner"></div>
+      <strong>SwiftRoute</strong>
+      <small>Preparing logistics network...</small>
+    </div>
+  </div>
+
   <!-- Top Scroll Progress -->
   <div class="scroll-progress-wrap" aria-hidden="true">
     <div class="scroll-progress-bar" id="scroll-progress"></div>
@@ -114,29 +123,29 @@
           </div>
 
           <h1 class="hero-title">
-            Delivering Trust.<br />
-            <span class="title-accent">Connecting Destinations.</span>
+            Delivering Excellence,<br />
+            <span class="title-accent">One Package at a Time.</span>
           </h1>
 
           <p class="hero-subtitle">
-            Smart, secure and seamless courier management. Track shipments, manage deliveries and
-            experience a smarter logistics network with SwiftRoute.
+            Smart, secure and seamless courier management. Track shipments, manage deliveries,
+            coordinate fleet routes, and monitor payments through one unified logistics platform.
           </p>
 
           <div class="hero-actions">
-            <a href="#tracking" class="btn btn-primary btn-lg" id="hero-track-cta">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.3-4.3" />
-              </svg>
-              <span>Track Your Shipment</span>
-            </a>
-            <a href="dashboard.html" class="btn btn-glass btn-lg">
-              <span>Explore Dashboard</span>
+            <a href="login.html?mode=signup" class="btn btn-primary btn-lg btn-magnetic">
+              <span>Get Started</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M5 12h14" />
                 <path d="m12 5 7 7-7 7" />
               </svg>
+            </a>
+            <a href="#tracking" class="btn btn-glass btn-lg btn-magnetic" id="hero-track-cta">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <span>Track Shipment</span>
             </a>
           </div>
 
@@ -171,8 +180,17 @@
         </div>
 
         <!-- Logistics Network Visual -->
-        <div class="hero-visual reveal" data-delay="120">
-          <div class="hero-scene glass-card">
+        <div class="hero-visual reveal" data-delay="120" id="hero-visual-parallax">
+          <!-- Floating Animated Delivery Badges -->
+          <div class="float-badge float-badge-top" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            <span>Insured Parcels</span>
+          </div>
+          <div class="float-badge float-badge-bottom" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+            <span>5 Active Vehicles</span>
+          </div>
+          <div class="hero-scene glass-card tilt-card">
             <div class="scene-header">
               <div>
                 <span class="scene-kicker">Digital Route Network</span>
@@ -687,6 +705,9 @@
               </div>
             </div>
           </form>
+
+          <!-- Live Inline Tracking Progress Preview (populated from CMS_DATA) -->
+          <div class="track-result-panel" id="landing-track-result" hidden></div>
         </div>
       </div>
     </section>
@@ -792,6 +813,126 @@
                 <path d="m12 5 7 7-7 7" />
               </svg>
             </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         CUSTOMER TESTIMONIALS CAROUSEL (Powered by CMS_DATA Feedback)
+         ===================================================================== -->
+    <section id="testimonials" class="section section-muted">
+      <div class="container">
+        <div class="section-header centered reveal">
+          <span class="section-eyebrow">Customer Feedback</span>
+          <h2 class="section-title">Trusted Across Every Maharashtra Route</h2>
+          <p class="section-desc">
+            Verified customer ratings and comments recorded in the <code>Feedback</code> table of <code>courier_db</code>.
+          </p>
+        </div>
+
+        <div class="carousel-shell reveal" data-delay="80">
+          <div class="carousel-viewport">
+            <div class="carousel-track" id="testimonial-track">
+              <!-- Populated dynamically from CMS_DATA.Feedback -->
+            </div>
+          </div>
+
+          <div class="carousel-controls">
+            <button type="button" class="carousel-btn" id="carousel-prev" aria-label="Previous testimonial">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div class="carousel-dots" id="carousel-dots" role="tablist" aria-label="Testimonial slides"></div>
+            <button type="button" class="carousel-btn" id="carousel-next" aria-label="Next testimonial">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         FAQ ACCORDION SECTION
+         ===================================================================== -->
+    <section id="faq" class="section section-light">
+      <div class="container">
+        <div class="section-header centered reveal">
+          <span class="section-eyebrow">Frequently Asked Questions</span>
+          <h2 class="section-title">Everything You Need to Know</h2>
+          <p class="section-desc">
+            Answers about shipment tracking, regional coverage, SQL exploration, and portal access.
+          </p>
+        </div>
+
+        <div class="faq-list reveal" id="faq-list" data-delay="80">
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="true">
+              <span>How does SwiftRoute shipment tracking work?</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-panel">
+              <p>
+                Enter any Courier ID (such as <code>301</code> through <code>305</code>) or customer name in the
+                Track Shipment search bar. SwiftRoute joins <code>Couriers</code>, <code>Shipments</code>,
+                <code>Tracking</code>, and <code>Routes</code> in real time and links directly to the 360° dossier
+                inside the dashboard.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Which cities and regional hubs are currently connected?</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-panel">
+              <p>
+                The Maharashtra Express Corridor connects 5 regional hubs: Mumbai (400001), Pune (411001),
+                Nashik (422001), Thane (400601), and Panvel (410206), spanning 636.0 km with assigned delivery
+                staff at each branch.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>What payment modes and cargo insurance options are supported?</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-panel">
+              <p>
+                Payments support UPI, Cash (default schema constraint), and Card. Shipments can be paired with
+                insurance policies from LIC, HDFC Ergo, ICICI Lombard, Bajaj Allianz, and Tata AIG.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Can I inspect all 14 MySQL tables and run SQL queries?</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-panel">
+              <p>
+                Yes. Open the Dashboard to browse all 14 tables with live filtering, column sorting,
+                <code>CREATE TABLE</code> / <code>INSERT INTO</code> statements, interactive JOIN queries, and
+                a downloadable <code>courier_db.sql</code> script.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Do I need to create an account before opening the dashboard?</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-panel">
+              <p>
+                No. You can sign in or register on the Login / Sign Up page, or click any
+                <strong>Dashboard</strong> or <strong>Continue as Guest</strong> link to explore all features
+                immediately.
+              </p>
+            </div>
           </div>
         </div>
       </div>

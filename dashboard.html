@@ -17,6 +17,15 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <!-- Animated Page Transition Loader -->
+  <div class="page-loader" id="page-loader" aria-hidden="true">
+    <div class="loader-inner">
+      <div class="loader-spinner"></div>
+      <strong>SwiftRoute Dashboard</strong>
+      <small>Loading courier_db workspace...</small>
+    </div>
+  </div>
+
   <!-- Top Reading / Scroll Progress Line -->
   <div class="scroll-progress-wrap" aria-hidden="true">
     <div id="scroll-progress" class="scroll-progress-bar"></div>
@@ -29,67 +38,162 @@
     <div class="aura aura-3"></div>
   </div>
 
-  <!-- Navigation Header -->
-  <header class="site-header" id="site-header">
-    <div class="container header-inner">
-      <a href="index.html" class="brand" aria-label="SwiftRoute Landing Page">
-        <span class="brand-mark">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
-            <path d="m3.3 7 8.7 5 8.7-5" />
-            <path d="M12 22V12" />
-          </svg>
-        </span>
-        <span class="brand-text">
-          <strong>SwiftRoute</strong>
-          <small>courier_db · MySQL</small>
-        </span>
-      </a>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-      <nav class="main-nav" aria-label="Primary Navigation">
-        <a href="#overview" class="nav-link active">Overview</a>
-        <a href="#tracker" class="nav-link">Live Tracker</a>
-        <a href="#corridor" class="nav-link">Corridor Map</a>
-        <a href="#database" class="nav-link">14 Tables</a>
-        <a href="#operations" class="nav-link">Operations</a>
-        <a href="#sql-docs" class="nav-link">SQL &amp; Schema</a>
-      </nav>
+  <div class="dash-shell">
+    <!-- Collapsible SaaS Sidebar -->
+    <aside class="dash-sidebar" id="dash-sidebar" aria-label="Dashboard Sidebar">
+      <div>
+        <div class="sb-top">
+          <a href="index.html" class="sb-brand" aria-label="SwiftRoute Landing Page">
+            <span class="brand-mark">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+                <path d="M15 18H9" />
+                <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+                <circle cx="17" cy="18" r="2" />
+                <circle cx="7" cy="18" r="2" />
+              </svg>
+            </span>
+            <span class="brand-text sb-text">
+              <strong>SwiftRoute</strong>
+              <small>courier_db · MySQL</small>
+            </span>
+          </a>
+          <button type="button" class="sb-collapse-btn" id="sb-collapse-btn" aria-label="Collapse or expand sidebar" title="Toggle sidebar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+        </div>
 
-      <div class="header-actions">
-        <a href="index.html" class="btn btn-soft" title="Back to SwiftRoute Landing Page">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-          <span>Home</span>
-        </a>
-        <a href="login.html" class="btn btn-soft" title="Sign In or Create Account">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <span>Account</span>
-        </a>
-        <button type="button" class="btn btn-soft" id="btn-open-sql-modal" title="View full SQL script">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-          <span>SQL Script</span>
-        </button>
-        <button type="button" class="btn btn-primary" id="btn-open-booking">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          <span>New Booking</span>
-        </button>
-        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Menu" aria-expanded="false">
-          <span></span><span></span>
-        </button>
+        <div class="sb-nav-wrap">
+          <div>
+            <div class="sb-group-title">Workspace</div>
+            <nav class="sb-nav" aria-label="Dashboard Sections">
+              <a href="#overview" class="sb-link nav-link active">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                <span class="sb-text">Overview &amp; Charts</span>
+              </a>
+              <a href="#tracker" class="sb-link nav-link">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span class="sb-text">Live Tracker</span>
+              </a>
+              <a href="#corridor" class="sb-link nav-link">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+                <span class="sb-text">Corridor Map</span>
+              </a>
+              <a href="#database" class="sb-link nav-link">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+                <span class="sb-text">14 MySQL Tables</span>
+              </a>
+              <a href="#operations" class="sb-link nav-link">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                <span class="sb-text">Fleet &amp; Operations</span>
+              </a>
+              <a href="#sql-docs" class="sb-link nav-link">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <span class="sb-text">SQL &amp; Schema</span>
+              </a>
+            </nav>
+          </div>
+
+          <div>
+            <div class="sb-group-title">Portal</div>
+            <div class="sb-nav">
+              <a href="index.html" class="sb-link">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span class="sb-text">Landing Page</span>
+              </a>
+              <a href="login.html" class="sb-link">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span class="sb-text">Login / Sign Up</span>
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <!-- Mobile Nav Drawer -->
-    <div class="mobile-nav" id="mobile-nav" hidden>
-      <a href="index.html" class="mobile-nav-link">← Landing Page</a>
-      <a href="login.html" class="mobile-nav-link">Login / Sign Up</a>
-      <a href="#overview" class="mobile-nav-link">Overview</a>
-      <a href="#tracker" class="mobile-nav-link">Live Tracker</a>
-      <a href="#corridor" class="mobile-nav-link">Corridor Map</a>
-      <a href="#database" class="mobile-nav-link">14 Tables</a>
-      <a href="#operations" class="mobile-nav-link">Operations</a>
-      <a href="#sql-docs" class="mobile-nav-link">SQL &amp; Schema</a>
-    </div>
-  </header>
+      <div class="sb-footer-card">
+        <strong>courier_db Active</strong>
+        <span id="sb-db-summary">14 Tables · 72 Baseline Rows</span>
+      </div>
+    </aside>
+
+    <div class="dash-workspace">
+      <!-- Navigation Header -->
+      <header class="site-header" id="site-header">
+        <div class="container header-inner">
+          <div class="dash-topbar-meta">
+            <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Menu" aria-expanded="false">
+              <span></span><span></span>
+            </button>
+            <a href="index.html" class="brand" aria-label="SwiftRoute Landing Page">
+              <span class="brand-mark">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                  <path d="m3.3 7 8.7 5 8.7-5" />
+                  <path d="M12 22V12" />
+                </svg>
+              </span>
+              <span class="brand-text">
+                <strong>Operations Dashboard</strong>
+                <small>Maharashtra 5-Hub Network</small>
+              </span>
+            </a>
+          </div>
+
+          <div class="header-actions">
+            <a href="login.html" class="session-pill" id="dash-session-pill" title="Manage account session">
+              <span class="session-pill-dot"></span>
+              <span id="dash-session-name">Guest Mode</span>
+            </a>
+
+            <!-- Animated Notification Panel -->
+            <div class="notif-wrap" id="notif-wrap">
+              <button type="button" class="notif-btn" id="notif-btn" aria-label="Toggle notifications" aria-expanded="false" aria-controls="notif-dropdown">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                  <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                </svg>
+                <span class="notif-badge" id="notif-badge">0</span>
+              </button>
+              <div class="notif-dropdown" id="notif-dropdown" hidden>
+                <div class="notif-head">
+                  <strong>Shipment &amp; Ticket Alerts</strong>
+                  <button type="button" class="notif-clear-btn" id="notif-clear-btn">Mark all read</button>
+                </div>
+                <div class="notif-list" id="notif-list">
+                  <!-- Populated from CMS_DATA -->
+                </div>
+              </div>
+            </div>
+
+            <a href="index.html" class="btn btn-soft" title="Back to SwiftRoute Landing Page">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              <span>Home</span>
+            </a>
+            <button type="button" class="btn btn-soft" id="btn-open-sql-modal" title="View full SQL script">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              <span>SQL Script</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-open-booking">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>New Booking</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Nav Drawer -->
+        <div class="mobile-nav" id="mobile-nav" hidden>
+          <a href="index.html" class="mobile-nav-link">← Landing Page</a>
+          <a href="login.html" class="mobile-nav-link">Login / Sign Up</a>
+          <a href="#overview" class="mobile-nav-link">Overview</a>
+          <a href="#tracker" class="mobile-nav-link">Live Tracker</a>
+          <a href="#corridor" class="mobile-nav-link">Corridor Map</a>
+          <a href="#database" class="mobile-nav-link">14 Tables</a>
+          <a href="#operations" class="mobile-nav-link">Operations</a>
+          <a href="#sql-docs" class="mobile-nav-link">SQL &amp; Schema</a>
+        </div>
+      </header>
 
   <main>
     <!-- =====================================================================
@@ -172,7 +276,7 @@
 
         <!-- KPI Strip -->
         <div class="kpi-grid" id="kpi-grid">
-          <article class="kpi-card reveal" data-delay="0">
+          <article class="kpi-card tilt-card reveal" data-delay="0">
             <div class="kpi-top">
               <span class="kpi-label">Database Tables</span>
               <span class="kpi-icon kpi-teal">14</span>
@@ -181,7 +285,7 @@
             <p class="kpi-note">Normalized entities in <code>courier_db</code></p>
           </article>
 
-          <article class="kpi-card reveal" data-delay="70">
+          <article class="kpi-card tilt-card reveal" data-delay="70">
             <div class="kpi-top">
               <span class="kpi-label">Stored Records</span>
               <span class="kpi-icon kpi-indigo">SQL</span>
@@ -190,7 +294,7 @@
             <p class="kpi-note">Verified rows across all tables</p>
           </article>
 
-          <article class="kpi-card reveal" data-delay="140">
+          <article class="kpi-card tilt-card reveal" data-delay="140">
             <div class="kpi-top">
               <span class="kpi-label">Total Revenue</span>
               <span class="kpi-icon kpi-amber">₹</span>
@@ -199,7 +303,7 @@
             <p class="kpi-note">UPI ₹1,100 · Cash ₹1,650 · Card ₹300</p>
           </article>
 
-          <article class="kpi-card reveal" data-delay="210">
+          <article class="kpi-card tilt-card reveal" data-delay="210">
             <div class="kpi-top">
               <span class="kpi-label">Fleet Capacity</span>
               <span class="kpi-icon kpi-teal">KG</span>
@@ -208,7 +312,7 @@
             <p class="kpi-note">5 vehicles (Trucks, Vans &amp; Bike)</p>
           </article>
 
-          <article class="kpi-card reveal" data-delay="280">
+          <article class="kpi-card tilt-card reveal" data-delay="280">
             <div class="kpi-top">
               <span class="kpi-label">Service Rating</span>
               <span class="kpi-icon kpi-amber">★</span>
@@ -217,6 +321,64 @@
             <p class="kpi-note">Across 5 customer feedback entries</p>
           </article>
         </div>
+
+        <!-- Interactive Analytics Charts -->
+        <div class="analytics-grid" id="analytics-grid">
+          <article class="chart-card tilt-card reveal" data-delay="60">
+            <div class="chart-head">
+              <div>
+                <span class="mini-label">Payments Analytics</span>
+                <h3>Revenue by Payment Mode (INR)</h3>
+              </div>
+              <span class="soft-pill" id="chart-revenue-total">₹3,050 Total</span>
+            </div>
+            <div class="chart-svg-wrap">
+              <svg id="chart-revenue-svg" viewBox="0 0 460 190" class="analytics-svg" role="img" aria-label="Revenue breakdown by payment mode"></svg>
+            </div>
+            <div class="chart-legend" id="chart-revenue-legend"></div>
+          </article>
+
+          <article class="chart-card tilt-card reveal" data-delay="120">
+            <div class="chart-head">
+              <div>
+                <span class="mini-label">Corridor Performance</span>
+                <h3>Route Distance (km) by Shipment</h3>
+              </div>
+              <span class="soft-pill" id="chart-routes-total">636.0 km Span</span>
+            </div>
+            <div class="chart-svg-wrap">
+              <svg id="chart-routes-svg" viewBox="0 0 460 190" class="analytics-svg" role="img" aria-label="Route distances by shipment"></svg>
+            </div>
+            <div class="chart-legend" id="chart-routes-legend"></div>
+          </article>
+        </div>
+
+        <!-- Recent Deliveries Overview Table -->
+        <article class="recent-deliveries-card reveal" data-delay="160">
+          <div class="chart-head">
+            <div>
+              <span class="mini-label">Couriers × Shipments × Tracking × Payments</span>
+              <h3>Recent Shipments &amp; Delivery Status</h3>
+            </div>
+            <span class="soft-pill">Click any row to inspect</span>
+          </div>
+          <div class="db-table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Courier ID</th>
+                  <th>Sender → Receiver</th>
+                  <th>Corridor</th>
+                  <th>Weight</th>
+                  <th>Expected Delivery</th>
+                  <th>Payment</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="recent-deliveries-tbody"></tbody>
+            </table>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -292,9 +454,9 @@
               <svg viewBox="0 0 760 440" class="corridor-svg" role="img" aria-label="Maharashtra courier branch corridor map">
                 <defs>
                   <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#2A6B67" stop-opacity="0.35" />
-                    <stop offset="50%" stop-color="#2A6B67" stop-opacity="0.95" />
-                    <stop offset="100%" stop-color="#B27B43" stop-opacity="0.7" />
+                    <stop offset="0%" stop-color="#1D4ED8" stop-opacity="0.45" />
+                    <stop offset="50%" stop-color="#2563EB" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="#60A5FA" stop-opacity="0.8" />
                   </linearGradient>
                   <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
                     <feGaussianBlur stdDeviation="4" result="blur" />
@@ -648,6 +810,8 @@
       </div>
     </div>
   </footer>
+    </div>
+  </div>
 
   <!-- =====================================================================
        MODAL: NEW COURIER BOOKING SIMULATOR

@@ -705,3 +705,55 @@ code {
     grid-template-columns: 1fr;
   }
 }
+
+/* Smooth Entrance & Button Ripple */
+.auth-card {
+  animation: authFadeIn 0.45s var(--ease-out);
+}
+
+.panel-copy {
+  animation: authFadeIn 0.55s var(--ease-out);
+}
+
+.panel-glow {
+  animation: glowPulse 12s ease-in-out infinite alternate;
+}
+
+@keyframes authFadeIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes glowPulse {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(-18px, -16px) scale(1.08); }
+}
+
+.btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.ripple-circle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  transform: scale(0);
+  animation: rippleEffect 0.55s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes rippleEffect {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-card,
+  .panel-copy,
+  .panel-glow {
+    animation: none;
+  }
+}

@@ -162,15 +162,33 @@
       });
     }
 
-    // Mobile nav toggle
+    // Mobile nav / sidebar toggle
     const mobileBtn = $("#mobile-menu-btn");
     const mobileNav = $("#mobile-nav");
-    if (mobileBtn && mobileNav) {
+    const sidebar = $("#dash-sidebar");
+    const backdrop = $("#sidebar-backdrop");
+    if (mobileBtn) {
       mobileBtn.addEventListener("click", () => {
-        const isHidden = mobileNav.hidden;
-        mobileNav.hidden = !isHidden;
-        mobileBtn.setAttribute("aria-expanded", String(isHidden));
+        if (sidebar && window.innerWidth <= 1080) {
+          const open = !sidebar.classList.contains("mobile-open");
+          sidebar.classList.toggle("mobile-open", open);
+          if (backdrop) backdrop.classList.toggle("visible", open);
+          mobileBtn.setAttribute("aria-expanded", String(open));
+        } else if (mobileNav) {
+          const isHidden = mobileNav.hidden;
+          mobileNav.hidden = !isHidden;
+          mobileBtn.setAttribute("aria-expanded", String(isHidden));
+        }
       });
+    }
+    if (backdrop && sidebar) {
+      backdrop.addEventListener("click", () => {
+        sidebar.classList.remove("mobile-open");
+        backdrop.classList.remove("visible");
+        if (mobileBtn) mobileBtn.setAttribute("aria-expanded", "false");
+      });
+    }
+    if (mobileNav && mobileBtn) {
       $$(".mobile-nav-link", mobileNav).forEach((link) => {
         link.addEventListener("click", () => {
           mobileNav.hidden = true;
@@ -269,6 +287,7 @@
     const iEl = $("#hero-total-insurance");
     const rEl = $("#kpi-total-records");
     const revEl = $("#kpi-total-revenue");
+    const sbSumEl = $("#sb-db-summary");
 
     if (wEl) wEl.textContent = totalWeight.toFixed(1) + " kg";
     if (dEl) dEl.textContent = totalDist.toFixed(1) + " km";
@@ -280,6 +299,9 @@
     if (revEl) {
       revEl.dataset.count = totalRev;
       revEl.textContent = formatINR(totalRev);
+    }
+    if (sbSumEl) {
+      sbSumEl.textContent = `14 Tables · ${totalRecords} Active Rows`;
     }
   }
 
@@ -514,6 +536,8 @@
         }
         renderTracker();
         renderHeroSummary();
+        renderAnalyticsAndRecent();
+        renderNotifications();
         renderTableViewport();
         showToast(`Courier #${c.courier_id} updated to "${nextStatus}"`);
       });
@@ -1328,6 +1352,8 @@
         bookModal.hidden = true;
         state.selectedCourierId = nextCourierId;
         renderHeroSummary();
+        renderAnalyticsAndRecent();
+        renderNotifications();
         renderTracker();
         renderTableViewport();
         renderOperations();
@@ -1353,10 +1379,340 @@
   }
 
   // --------------------------------------------------------------------------
+  // 9. SaaS Sidebar, Session Badge, Notifications, Charts & Micro-Interactions
+  // --------------------------------------------------------------------------
+  const readAlertIds = new Set();
+
+  function initSidebarAndSession() {
+    const sidebar = $("#dash-sidebar");
+    const collapseBtn = $("#sb-collapse-btn");
+    const backdrop = $("#sidebar-backdrop");
+    const mobileBtn = $("#mobile-menu-btn");
+
+    if (collapseBtn && sidebar) {
+      collapseBtn.addEventListener("click", () => {
+        sidebar.classList.toggle("collapsed");
+      });
+    }
+
+    if (sidebar) {
+      $$(".sb-link", sidebar).forEach((link) => {
+        link.addEventListener("click", () => {
+          if (window.innerWidth <= 1080) {
+            sidebar.classList.remove("mobile-open");
+            if (backdrop) backdrop.classList.remove("visible");
+            if (mobileBtn) mobileBtn.setAttribute("aria-expanded", "false");
+          }
+        });
+      });
+    }
+
+    const sessionNameEl = $("#dash-session-name");
+    if (sessionNameEl) {
+      try {
+        const raw =
+          localStorage.getItem("swiftroute_session") ||
+          sessionStorage.getItem("swiftroute_session");
+        if (raw) {
+          const sess = JSON.parse(raw);
+          if (sess && sess.name) {
+            sessionNameEl.textContent = `${sess.name} · ${sess.role || "Member"}`;
+          }
+        }
+      } catch {
+        // Ignore storage restrictions
+      }
+    }
+  }
+
+  function renderNotifications() {
+    const listEl = $("#notif-list");
+    const badgeEl = $("#notif-badge");
+    if (!listEl || !badgeEl) return;
+
+    const alerts = [];
+    getRows("Complaints").forEach((cm) => {
+      alerts.push({
+        id: `cmp-${cm.complaint_id}`,
+        courierId: cm.courier_id,
+        tag: "Ticket",
+        time: cm.complaint_date,
+        title: `Courier #${cm.courier_id}: ${cm.complaint}`
+      });
+    });
+
+    getRows("Insurance")
+      .filter((i) => i.insurance_status !== "Active")
+      .forEach((i) => {
+        alerts.push({
+          id: `ins-${i.insurance_id}`,
+          courierId: i.courier_id,
+          tag: "Insurance",
+          time: i.insurance_status,
+          title: `Policy #${i.insurance_id} (${i.insurance_company}) pending activation`
+        });
+      });
+
+    getRows("Tracking")
+      .slice(-3)
+      .reverse()
+      .forEach((t) => {
+        alerts.push({
+          id: `trk-${t.tracking_id}-${t.status}`,
+          courierId: t.courier_id,
+          tag: "Tracking",
+          time: t.current_location,
+          title: `Courier #${t.courier_id} is ${t.status}`
+        });
+      });
+
+    const unreadCount = alerts.filter((a) => !readAlertIds.has(a.id)).length;
+    badgeEl.textContent = String(unreadCount);
+    badgeEl.style.display = unreadCount > 0 ? "grid" : "none";
+
+    listEl.innerHTML = alerts
+      .map((a) => {
+        const unread = !readAlertIds.has(a.id);
+        return `
+          <button type="button" class="notif-item ${unread ? "unread" : ""}" data-alert-id="${escapeHtml(a.id)}" data-alert-courier="${a.courierId}">
+            <div class="notif-item-top">
+              <span>${escapeHtml(a.tag)}</span>
+              <span>${escapeHtml(a.time)}</span>
+            </div>
+            <strong>${escapeHtml(a.title)}</strong>
+          </button>
+        `;
+      })
+      .join("");
+
+    $$("[data-alert-id]", listEl).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        readAlertIds.add(btn.dataset.alertId);
+        const dropdown = $("#notif-dropdown");
+        const notifBtn = $("#notif-btn");
+        if (dropdown) dropdown.hidden = true;
+        if (notifBtn) notifBtn.setAttribute("aria-expanded", "false");
+        renderNotifications();
+        jumpToCourier(Number(btn.dataset.alertCourier));
+      });
+    });
+  }
+
+  function initNotifications() {
+    const btn = $("#notif-btn");
+    const dropdown = $("#notif-dropdown");
+    const clearBtn = $("#notif-clear-btn");
+    const wrap = $("#notif-wrap");
+
+    if (btn && dropdown) {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = dropdown.hidden;
+        dropdown.hidden = !open;
+        btn.setAttribute("aria-expanded", String(open));
+      });
+
+      document.addEventListener("click", (e) => {
+        if (wrap && !wrap.contains(e.target) && !dropdown.hidden) {
+          dropdown.hidden = true;
+          btn.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        $$("#notif-list [data-alert-id]").forEach((el) => readAlertIds.add(el.dataset.alertId));
+        renderNotifications();
+        showToast("All notifications marked as read");
+      });
+    }
+
+    renderNotifications();
+  }
+
+  function renderAnalyticsAndRecent() {
+    // 1) Revenue by Payment Mode Chart
+    const payments = getRows("Payments");
+    const modes = [
+      { key: "Cash", color: "#1d4ed8" },
+      { key: "UPI", color: "#3b82f6" },
+      { key: "Card", color: "#60a5fa" }
+    ];
+    const modeTotals = modes.map((m) => ({
+      ...m,
+      amount: payments
+        .filter((p) => p.payment_mode === m.key)
+        .reduce((s, p) => s + Number(p.amount), 0)
+    }));
+    const totalRev = modeTotals.reduce((s, m) => s + m.amount, 0) || 1;
+    const maxMode = Math.max(...modeTotals.map((m) => m.amount), 1);
+
+    const revTotalEl = $("#chart-revenue-total");
+    if (revTotalEl) revTotalEl.textContent = `${formatINR(totalRev)} Total`;
+
+    const revSvg = $("#chart-revenue-svg");
+    const revLegend = $("#chart-revenue-legend");
+    if (revSvg) {
+      const barWidth = 86;
+      const gap = 46;
+      const startX = 56;
+      const chartBottom = 152;
+      const maxBarH = 112;
+
+      revSvg.innerHTML = `
+        <line x1="28" y1="${chartBottom}" x2="432" y2="${chartBottom}" stroke="rgba(11,27,59,0.12)" stroke-width="1" />
+        <line x1="28" y1="96" x2="432" y2="96" stroke="rgba(11,27,59,0.06)" stroke-dasharray="4 4" />
+        <line x1="28" y1="40" x2="432" y2="40" stroke="rgba(11,27,59,0.06)" stroke-dasharray="4 4" />
+        ${modeTotals
+          .map((m, idx) => {
+            const h = Math.max(8, Math.round((m.amount / maxMode) * maxBarH));
+            const x = startX + idx * (barWidth + gap);
+            const y = chartBottom - h;
+            const pct = Math.round((m.amount / totalRev) * 100);
+            return `
+              <g class="chart-bar">
+                <title>${m.key}: ${formatINR(m.amount)} (${pct}%)</title>
+                <rect x="${x}" y="${y}" width="${barWidth}" height="${h}" rx="10" fill="${m.color}" />
+                <text x="${x + barWidth / 2}" y="${y - 8}" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#0b1b3b">${formatINR(m.amount)}</text>
+                <text x="${x + barWidth / 2}" y="${chartBottom + 20}" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600" fill="#334155">${m.key} (${pct}%)</text>
+              </g>
+            `;
+          })
+          .join("")}
+      `;
+    }
+    if (revLegend) {
+      revLegend.innerHTML = modeTotals
+        .map(
+          (m) => `
+        <span class="legend-chip">
+          <span class="legend-swatch" style="background:${m.color}"></span>
+          ${m.key}: <strong>${formatINR(m.amount)}</strong>
+        </span>
+      `
+        )
+        .join("");
+    }
+
+    // 2) Route Distances Chart
+    const routes = getRows("Routes").slice(-5);
+    const totalDist = getRows("Routes").reduce((s, r) => s + Number(r.distance), 0);
+    const maxDist = Math.max(...routes.map((r) => Number(r.distance)), 1);
+
+    const routesTotalEl = $("#chart-routes-total");
+    if (routesTotalEl) routesTotalEl.textContent = `${totalDist.toFixed(1)} km Span`;
+
+    const routesSvg = $("#chart-routes-svg");
+    const routesLegend = $("#chart-routes-legend");
+    if (routesSvg) {
+      const barH = 22;
+      const rowGap = 11;
+      const startY = 16;
+      const labelX = 128;
+      const maxBarW = 240;
+
+      routesSvg.innerHTML = routes
+        .map((r, idx) => {
+          const y = startY + idx * (barH + rowGap);
+          const w = Math.max(18, Math.round((Number(r.distance) / maxDist) * maxBarW));
+          return `
+            <g class="chart-bar" data-chart-courier="${r.courier_id}">
+              <title>#${r.courier_id}: ${escapeHtml(r.source_city)} → ${escapeHtml(r.destination_city)} (${r.distance} km)</title>
+              <text x="8" y="${y + 15}" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600" fill="#334155">${escapeHtml(r.source_city)} → ${escapeHtml(r.destination_city)}</text>
+              <rect x="${labelX}" y="${y}" width="${w}" height="${barH}" rx="7" fill="#2563eb" opacity="${0.72 + idx * 0.06}" />
+              <text x="${labelX + w + 8}" y="${y + 15}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#0b1b3b">${r.distance} km</text>
+            </g>
+          `;
+        })
+        .join("");
+
+      $$("[data-chart-courier]", routesSvg).forEach((g) => {
+        g.addEventListener("click", () => jumpToCourier(Number(g.dataset.chartCourier)));
+      });
+    }
+    if (routesLegend) {
+      routesLegend.innerHTML = `<span class="legend-chip"><span class="legend-swatch" style="background:#2563eb"></span>Click any corridor bar to inspect its live shipment dossier</span>`;
+    }
+
+    // 3) Recent Shipments & Delivery Status Table
+    const tbody = $("#recent-deliveries-tbody");
+    if (tbody) {
+      const couriers = getRows("Couriers").slice().reverse();
+      const shipments = getRows("Shipments");
+      const trackings = getRows("Tracking");
+
+      tbody.innerHTML = couriers
+        .map((c) => {
+          const sender = findCustomer(c.sender_id);
+          const receiver = findCustomer(c.receiver_id);
+          const sh = shipments.find((s) => s.courier_id === c.courier_id) || {};
+          const tr = trackings.find((t) => t.courier_id === c.courier_id) || {};
+          const pay = payments.find((p) => p.courier_id === c.courier_id) || {};
+          return `
+            <tr class="recent-row-clickable" data-recent-courier="${c.courier_id}">
+              <td><span class="mono-cell">#${c.courier_id}</span></td>
+              <td>${escapeHtml(sender.customer_name)} → ${escapeHtml(receiver.customer_name)}</td>
+              <td>${escapeHtml(sh.source_city || "—")} → ${escapeHtml(sh.destination_city || "—")}</td>
+              <td>${c.weight} kg</td>
+              <td><span class="mono-cell">${escapeHtml(sh.delivery_date || "—")}</span></td>
+              <td><strong>${formatINR(pay.amount || 0)}</strong> (${escapeHtml(pay.payment_mode || "Cash")})</td>
+              <td><span class="status-pill ${statusClass(tr.status)}">${escapeHtml(tr.status || "Pending")}</span></td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      $$("[data-recent-courier]", tbody).forEach((row) => {
+        row.addEventListener("click", () => jumpToCourier(Number(row.dataset.recentCourier)));
+      });
+    }
+  }
+
+  function initMicroInteractions() {
+    const loader = $("#page-loader");
+    if (loader) {
+      setTimeout(() => loader.classList.add("is-done"), 220);
+    }
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduced) {
+      $$(".tilt-card").forEach((card) => {
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          card.style.transform = `perspective(900px) rotateY(${(x * 4).toFixed(2)}deg) rotateX(${(-y * 4).toFixed(2)}deg) translateY(-2px)`;
+        });
+        card.addEventListener("mouseleave", () => {
+          card.style.transform = "";
+        });
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn");
+      if (!btn || reduced) return;
+      const circle = document.createElement("span");
+      const diameter = Math.max(btn.clientWidth, btn.clientHeight);
+      const rect = btn.getBoundingClientRect();
+      circle.className = "ripple-circle";
+      circle.style.width = circle.style.height = `${diameter}px`;
+      circle.style.left = `${e.clientX - rect.left - diameter / 2}px`;
+      circle.style.top = `${e.clientY - rect.top - diameter / 2}px`;
+      btn.appendChild(circle);
+      setTimeout(() => circle.remove(), 580);
+    });
+  }
+
+  // --------------------------------------------------------------------------
   // Boot Application
   // --------------------------------------------------------------------------
   document.addEventListener("DOMContentLoaded", () => {
+    initSidebarAndSession();
     renderHeroSummary();
+    renderAnalyticsAndRecent();
+    initNotifications();
     initHeroSearch();
     renderTracker();
     initCorridorMap();
@@ -1365,6 +1721,7 @@
     initSqlDocsAndFooter();
     initModals();
     initScrollAndMotion();
+    initMicroInteractions();
     applyUrlTrackingParam();
   });
 })();
