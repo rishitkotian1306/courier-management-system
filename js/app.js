@@ -290,38 +290,51 @@
     if (target) target.scrollIntoView({ behavior: "smooth" });
   }
 
+  function findMatchingCourier(rawQuery) {
+    const q = String(rawQuery || "").trim().toLowerCase();
+    if (!q) return null;
+    const cleanedId = Number(q.replace("#", ""));
+    const couriers = getRows("Couriers");
+    let match = Number.isFinite(cleanedId)
+      ? couriers.find((c) => c.courier_id === cleanedId)
+      : null;
+    if (!match) {
+      const customers = getRows("Customers");
+      const cust = customers.find((cu) =>
+        cu.customer_name.toLowerCase().includes(q) ||
+        cu.address.toLowerCase().includes(q)
+      );
+      if (cust) {
+        match = couriers.find(
+          (c) => c.sender_id === cust.customer_id || c.receiver_id === cust.customer_id
+        );
+      }
+    }
+    return match || null;
+  }
+
+  function handleTrackLookup(rawQuery) {
+    const q = String(rawQuery || "").trim();
+    if (!q) {
+      jumpToCourier(state.selectedCourierId);
+      return;
+    }
+    const match = findMatchingCourier(q);
+    if (match) {
+      jumpToCourier(match.courier_id);
+      showToast(`Loaded 360° dossier for Courier #${match.courier_id}`);
+    } else {
+      showToast("No matching courier found. Try 301–305 or a customer name like Rahul.");
+    }
+  }
+
   function initHeroSearch() {
     const form = $("#hero-track-form");
     const input = $("#hero-track-input");
     if (form && input) {
       form.addEventListener("submit", (e) => {
         e.preventDefault();
-        const q = input.value.trim().toLowerCase();
-        if (!q) {
-          jumpToCourier(state.selectedCourierId);
-          return;
-        }
-        const cleanedId = Number(q.replace("#", ""));
-        const couriers = getRows("Couriers");
-        let match = couriers.find((c) => c.courier_id === cleanedId);
-        if (!match) {
-          const customers = getRows("Customers");
-          const cust = customers.find((cu) =>
-            cu.customer_name.toLowerCase().includes(q) ||
-            cu.address.toLowerCase().includes(q)
-          );
-          if (cust) {
-            match = couriers.find(
-              (c) => c.sender_id === cust.customer_id || c.receiver_id === cust.customer_id
-            );
-          }
-        }
-        if (match) {
-          jumpToCourier(match.courier_id);
-          showToast(`Loaded 360° dossier for Courier #${match.courier_id}`);
-        } else {
-          showToast("No matching courier found. Try 301–305 or a customer name like Rahul.");
-        }
+        handleTrackLookup(input.value);
       });
     }
 
@@ -330,6 +343,15 @@
         jumpToCourier(Number(btn.dataset.courierJump));
       });
     });
+  }
+
+  function applyUrlTrackingParam() {
+    const params = new URLSearchParams(window.location.search);
+    const trackParam = params.get("track");
+    if (!trackParam) return;
+    const input = $("#hero-track-input");
+    if (input) input.value = trackParam;
+    handleTrackLookup(trackParam);
   }
 
   // --------------------------------------------------------------------------
@@ -1343,5 +1365,6 @@
     initSqlDocsAndFooter();
     initModals();
     initScrollAndMotion();
+    applyUrlTrackingParam();
   });
 })();
