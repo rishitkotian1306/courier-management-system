@@ -11,18 +11,23 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   />
+  <meta name="view-transition" content="same-origin" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- Animated Page Transition Loader -->
+  <!-- Minimal Logo-Mark Page Loader -->
   <div class="page-loader" id="page-loader" aria-hidden="true">
-    <div class="loader-inner">
-      <div class="loader-spinner"></div>
-      <strong>SwiftRoute Dashboard</strong>
-      <small>Loading courier_db workspace...</small>
+    <div class="loader-mark">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+        <path d="M15 18H9" />
+        <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+        <circle cx="17" cy="18" r="2" />
+        <circle cx="7" cy="18" r="2" />
+      </svg>
     </div>
   </div>
 
@@ -454,9 +459,9 @@
               <svg viewBox="0 0 760 440" class="corridor-svg" role="img" aria-label="Maharashtra courier branch corridor map">
                 <defs>
                   <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#1D4ED8" stop-opacity="0.45" />
-                    <stop offset="50%" stop-color="#2563EB" stop-opacity="0.95" />
-                    <stop offset="100%" stop-color="#60A5FA" stop-opacity="0.8" />
+                    <stop offset="0%" stop-color="#64748B" stop-opacity="0.45" />
+                    <stop offset="50%" stop-color="#B4693E" stop-opacity="0.92" />
+                    <stop offset="100%" stop-color="#C98258" stop-opacity="0.75" />
                   </linearGradient>
                   <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
                     <feGaussianBlur stdDeviation="4" result="blur" />

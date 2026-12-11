@@ -1,13 +1,14 @@
 /**
- * SwiftRoute Landing Page Interactive Script
- * Connects navbar transitions, scroll animations, KPI counters,
- * real CMS_DATA shipment tracking lookup, and contact form validation.
+ * SwiftRoute Landing Page Interactive & Animation Layer
+ * Preserves all tracking lookup, CMS_DATA rendering, carousel, FAQ, and validation logic.
  */
 (function () {
   "use strict";
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const prefersReducedMotion = () =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function escapeHtml(val) {
     return String(val)
@@ -18,7 +19,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 1. Sticky Navbar, Scroll Progress & Active Section Spy
+  // 1. Sticky Navbar, Scroll Progress (scaleX) & IntersectionObserver Section Spy
   // --------------------------------------------------------------------------
   function initNavbarAndScroll() {
     const navbar = $("#navbar");
@@ -28,39 +29,75 @@
       .map((a) => $(a.getAttribute("href")))
       .filter(Boolean);
 
-    const onScroll = () => {
+    let rafPending = false;
+    const heroBg = $(".hero-bg");
+    const heroEl = $("#home");
+
+    const updateScrollEffects = () => {
+      rafPending = false;
       const y = window.scrollY || document.documentElement.scrollTop;
       const maxScroll =
         document.documentElement.scrollHeight - window.innerHeight;
-      const pct = maxScroll > 0 ? Math.min(100, (y / maxScroll) * 100) : 0;
+      const ratio = maxScroll > 0 ? Math.min(1, y / maxScroll) : 0;
 
-      if (progressEl) progressEl.style.width = pct.toFixed(2) + "%";
-      if (navbar) navbar.classList.toggle("scrolled", y > 24);
-
-      let currentId = trackedSections[0] ? trackedSections[0].id : "";
-      for (const sec of trackedSections) {
-        if (y >= sec.offsetTop - 135) currentId = sec.id;
+      if (progressEl) {
+        progressEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
       }
-      navLinks.forEach((link) => {
-        const targetId = link.getAttribute("href").slice(1);
-        link.classList.toggle("active", targetId === currentId);
-      });
+      if (navbar) {
+        navbar.classList.toggle("scrolled", y > 24);
+      }
+
+      // Subtle parallax on hero background only (max 28px)
+      if (heroBg && heroEl && !prefersReducedMotion()) {
+        const heroHeight = heroEl.offsetHeight || 720;
+        if (y <= heroHeight) {
+          const offset = Math.min(28, (y / heroHeight) * 28);
+          heroBg.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+        }
+      }
     };
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!rafPending) {
+          rafPending = true;
+          requestAnimationFrame(updateScrollEffects);
+        }
+      },
+      { passive: true }
+    );
+    updateScrollEffects();
 
-    // Mobile drawer
+    // Active section indicator via IntersectionObserver
+    if ("IntersectionObserver" in window && trackedSections.length) {
+      const spy = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const id = entry.target.id;
+            navLinks.forEach((link) => {
+              link.classList.toggle("active", link.getAttribute("href") === `#${id}`);
+            });
+          });
+        },
+        { rootMargin: "-35% 0px -55% 0px", threshold: 0 }
+      );
+      trackedSections.forEach((sec) => spy.observe(sec));
+    }
+
+    // Animated mobile drawer
     const toggleBtn = $("#mobile-toggle");
     const drawer = $("#mobile-drawer");
     if (toggleBtn && drawer) {
       const setOpen = (open) => {
         drawer.hidden = !open;
+        drawer.classList.toggle("is-open", open);
         toggleBtn.setAttribute("aria-expanded", String(open));
       };
 
       toggleBtn.addEventListener("click", () => {
-        setOpen(drawer.hidden);
+        setOpen(!drawer.classList.contains("is-open"));
       });
 
       $$(".mobile-link, .mobile-cta", drawer).forEach((link) => {
@@ -68,11 +105,12 @@
       });
 
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && !drawer.hidden) setOpen(false);
+        if (e.key === "Escape" && drawer.classList.contains("is-open")) {
+          setOpen(false);
+        }
       });
     }
 
-    // Focus tracking input when clicking hero Track CTA
     const heroTrackCta = $("#hero-track-cta");
     const trackInput = $("#landing-track-input");
     if (heroTrackCta && trackInput) {
@@ -83,33 +121,66 @@
   }
 
   // --------------------------------------------------------------------------
-  // 2. Scroll Reveal & Animated Number Counters
+  // 2. Scroll Reveals, Staggered Grids, Timeline Draw & Tabular Counters
   // --------------------------------------------------------------------------
   function initRevealAndCounters() {
     const revealEls = $$(".reveal");
-    if ("IntersectionObserver" in window) {
+    const timeline = $(".steps-timeline");
+    const reduced = prefersReducedMotion();
+
+    // Also add reveal to section headers so eyebrow underline animates on scroll
+    $$(".section-header").forEach((hdr) => hdr.classList.add("reveal"));
+    const allReveals = $$(".reveal");
+
+    if (reduced || !("IntersectionObserver" in window)) {
+      allReveals.forEach((el) => el.classList.add("is-visible"));
+      if (timeline) timeline.classList.add("is-drawn");
+    } else {
+      // Stagger children in grids automatically if no explicit delay is set
+      $$(".services-grid, .about-cards, .steps-timeline, .kpi-preview-grid").forEach(
+        (grid) => {
+          Array.from(grid.children).forEach((child, idx) => {
+            if (!child.dataset.delay) {
+              child.dataset.delay = String(idx * 90);
+            }
+          });
+        }
+      );
+
       const revealObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              const delay = Number(entry.target.dataset.delay || 0);
-              setTimeout(() => {
-                entry.target.classList.add("is-visible");
-              }, delay);
-              revealObserver.unobserve(entry.target);
-            }
+            if (!entry.isIntersecting) return;
+            const delay = Number(entry.target.dataset.delay || 0);
+            setTimeout(() => {
+              entry.target.classList.add("is-visible");
+            }, delay);
+            revealObserver.unobserve(entry.target);
           });
         },
-        { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+        { threshold: 0.12, rootMargin: "0px 0px -24px 0px" }
       );
-      revealEls.forEach((el) => revealObserver.observe(el));
-    } else {
-      revealEls.forEach((el) => el.classList.add("is-visible"));
+      allReveals.forEach((el) => revealObserver.observe(el));
+
+      if (timeline) {
+        const lineObs = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              timeline.classList.add("is-drawn");
+              lineObs.disconnect();
+            }
+          },
+          { threshold: 0.25 }
+        );
+        lineObs.observe(timeline);
+      }
     }
 
     const kpiGrid = $("#landing-kpi-grid");
     if (kpiGrid) {
-      if ("IntersectionObserver" in window) {
+      if (reduced || !("IntersectionObserver" in window)) {
+        animateCounters();
+      } else {
         const counterObserver = new IntersectionObserver(
           (entries) => {
             if (entries.some((e) => e.isIntersecting)) {
@@ -120,14 +191,12 @@
           { threshold: 0.25 }
         );
         counterObserver.observe(kpiGrid);
-      } else {
-        animateCounters();
       }
     }
   }
 
   function animateCounters() {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = prefersReducedMotion();
     $$(".kpi-number[data-target]").forEach((el) => {
       const target = Number(el.dataset.target || 0);
       const prefix = el.dataset.prefix || "";
@@ -136,7 +205,7 @@
         return;
       }
 
-      const duration = 950;
+      const duration = 900;
       const start = performance.now();
       const step = (now) => {
         const progress = Math.min(1, (now - start) / duration);
@@ -183,7 +252,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 4. Live Tracking Connection (No Fake Results)
+  // 4. Live Tracking Connection (CMS_DATA + Skeleton Shimmer + Slide-In)
   // --------------------------------------------------------------------------
   function findCourierMatch(rawQuery) {
     const data = window.CMS_DATA;
@@ -235,52 +304,69 @@
     const stageIdx = Math.max(0, TRACKING_STAGES.indexOf(tr.status));
     const isDelivered = String(tr.status || "").toLowerCase() === "delivered";
 
-    resultEl.hidden = false;
-    resultEl.innerHTML = `
-      <div class="track-result-top">
-        <div>
-          <span class="track-result-id">Courier ID #${courier.courier_id} · Shipment #${sh.shipment_id || "—"}</span>
-          <h3>${escapeHtml(sh.source_city || "—")} → ${escapeHtml(sh.destination_city || "—")}</h3>
-          <div class="track-result-meta">
-            ${escapeHtml(sender.customer_name || "Sender")} → ${escapeHtml(receiver.customer_name || "Receiver")} · ${courier.weight} kg · ${rt.distance ?? "—"} km
-          </div>
-        </div>
-        <span class="track-status-badge ${isDelivered ? "is-delivered" : ""}">${escapeHtml(tr.status || "Pending")}</span>
-      </div>
-
-      <div class="mini-stepper" aria-label="Shipment tracking progress">
-        ${TRACKING_STAGES.map((stage, idx) => {
-          const cls = idx < stageIdx ? "done" : idx === stageIdx ? "current" : "";
-          const note =
-            idx === stageIdx
-              ? `At ${escapeHtml(tr.current_location || "Hub")}`
-              : idx < stageIdx
-              ? "Checkpoint cleared"
-              : "Scheduled";
-          return `
-            <div class="mini-step ${cls}">
-              <span>0${idx + 1}</span>
-              <strong>${stage}</strong>
-              <small>${note}</small>
+    const renderResultCard = () => {
+      resultEl.innerHTML = `
+        <div class="track-result-top">
+          <div>
+            <span class="track-result-id">Courier ID #${courier.courier_id} · Shipment #${sh.shipment_id || "—"}</span>
+            <h3>${escapeHtml(sh.source_city || "—")} → ${escapeHtml(sh.destination_city || "—")}</h3>
+            <div class="track-result-meta">
+              ${escapeHtml(sender.customer_name || "Sender")} → ${escapeHtml(receiver.customer_name || "Receiver")} · ${courier.weight} kg · ${rt.distance ?? "—"} km
             </div>
-          `;
-        }).join("")}
-      </div>
+          </div>
+          <span class="track-status-badge ${isDelivered ? "is-delivered" : ""}">${escapeHtml(tr.status || "Pending")}</span>
+        </div>
 
-      <div class="track-result-footer">
-        <span>
-          Last checkpoint: <strong>${escapeHtml(tr.current_location || "—")}</strong>
-          (${escapeHtml(tr.update_time || "—")}) · Expected Delivery: <strong>${escapeHtml(sh.delivery_date || "—")}</strong>
-        </span>
-        <a href="dashboard.html?track=${encodeURIComponent(courier.courier_id)}#tracker" class="btn btn-primary">
-          <span>View Full 360° Dossier in Dashboard</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14" />
-            <path d="m12 5 7 7-7 7" />
-          </svg>
-        </a>
+        <div class="mini-stepper" aria-label="Shipment tracking progress">
+          ${TRACKING_STAGES.map((stage, idx) => {
+            const cls = idx < stageIdx ? "done" : idx === stageIdx ? "current" : "";
+            const note =
+              idx === stageIdx
+                ? `At ${escapeHtml(tr.current_location || "Hub")}`
+                : idx < stageIdx
+                ? "Checkpoint cleared"
+                : "Scheduled";
+            return `
+              <div class="mini-step ${cls}">
+                <span>0${idx + 1}</span>
+                <strong>${stage}</strong>
+                <small>${note}</small>
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="track-result-footer">
+          <span>
+            Last checkpoint: <strong>${escapeHtml(tr.current_location || "—")}</strong>
+            (${escapeHtml(tr.update_time || "—")}) · Expected Delivery: <strong>${escapeHtml(sh.delivery_date || "—")}</strong>
+          </span>
+          <a href="dashboard.html?track=${encodeURIComponent(courier.courier_id)}#tracker" class="btn btn-primary">
+            <span>View Full 360° Dossier in Dashboard</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </a>
+        </div>
+      `;
+    };
+
+    resultEl.hidden = false;
+    if (prefersReducedMotion()) {
+      renderResultCard();
+      return;
+    }
+
+    // Brief skeleton shimmer before showing real CMS_DATA dossier
+    resultEl.innerHTML = `
+      <div class="track-skeleton" aria-hidden="true">
+        <div class="skeleton-bar w-40"></div>
+        <div class="skeleton-bar w-70"></div>
+        <div class="skeleton-bar h-56"></div>
       </div>
     `;
+    setTimeout(renderResultCard, 220);
   }
 
   function initTrackingLookup() {
@@ -406,7 +492,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 6. Testimonials Carousel (CMS_DATA Feedback) & FAQ Accordion
+  // 6. Testimonials Carousel & FAQ Accordion
   // --------------------------------------------------------------------------
   function initTestimonialsCarousel() {
     const track = $("#testimonial-track");
@@ -466,15 +552,14 @@
       dot.addEventListener("click", () => goToSlide(Number(dot.dataset.slide)));
     });
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduced) {
-      let timer = setInterval(() => goToSlide(activeIndex + 1), 5200);
+    if (!prefersReducedMotion()) {
+      let timer = setInterval(() => goToSlide(activeIndex + 1), 5400);
       const shell = $(".carousel-shell");
       if (shell) {
         shell.addEventListener("mouseenter", () => clearInterval(timer));
         shell.addEventListener("mouseleave", () => {
           clearInterval(timer);
-          timer = setInterval(() => goToSlide(activeIndex + 1), 5200);
+          timer = setInterval(() => goToSlide(activeIndex + 1), 5400);
         });
       }
     }
@@ -503,54 +588,13 @@
   }
 
   // --------------------------------------------------------------------------
-  // 7. Page Loader, 3D Tilt, Ripple & Magnetic Micro-Interactions
+  // 7. Minimal Logo-Mark Page Loader (<1s) & Staggered Hero Entrance
   // --------------------------------------------------------------------------
-  function initMotionEffects() {
+  function initPageLoader() {
     const loader = $("#landing-loader");
-    if (loader) {
-      setTimeout(() => loader.classList.add("is-done"), 200);
-    }
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
-
-    $$(".service-card, .feature-card, .kpi-preview-card, .step-card, .tilt-card").forEach((card) => {
-      card.addEventListener("mousemove", (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        card.style.transform = `perspective(900px) rotateY(${(x * 4).toFixed(2)}deg) rotateX(${(-y * 4).toFixed(2)}deg) translateY(-4px)`;
-      });
-      card.addEventListener("mouseleave", () => {
-        card.style.transform = "";
-      });
-    });
-
-    $$(".btn-magnetic").forEach((btn) => {
-      btn.addEventListener("mousemove", (e) => {
-        const rect = btn.getBoundingClientRect();
-        const x = (e.clientX - rect.left - rect.width / 2) * 0.14;
-        const y = (e.clientY - rect.top - rect.height / 2) * 0.14;
-        btn.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-      });
-      btn.addEventListener("mouseleave", () => {
-        btn.style.transform = "";
-      });
-    });
-
-    document.addEventListener("click", (e) => {
-      const btn = e.target.closest(".btn");
-      if (!btn) return;
-      const circle = document.createElement("span");
-      const diameter = Math.max(btn.clientWidth, btn.clientHeight);
-      const rect = btn.getBoundingClientRect();
-      circle.className = "ripple-circle";
-      circle.style.width = circle.style.height = `${diameter}px`;
-      circle.style.left = `${e.clientX - rect.left - diameter / 2}px`;
-      circle.style.top = `${e.clientY - rect.top - diameter / 2}px`;
-      btn.appendChild(circle);
-      setTimeout(() => circle.remove(), 580);
-    });
+    if (!loader) return;
+    const delay = prefersReducedMotion() ? 0 : 280;
+    setTimeout(() => loader.classList.add("is-done"), delay);
   }
 
   // --------------------------------------------------------------------------
@@ -564,6 +608,6 @@
     initTestimonialsCarousel();
     initFaqAccordion();
     initContactForm();
-    initMotionEffects();
+    initPageLoader();
   });
 })();

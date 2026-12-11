@@ -142,10 +142,10 @@
         if (/\d/.test(v) || /[^A-Za-z0-9]/.test(v)) score += 1;
 
         const levels = [
-          { width: "25%", color: "#dc2626", label: "Weak — use 6+ characters" },
-          { width: "50%", color: "#d97706", label: "Fair — add numbers or uppercase" },
-          { width: "75%", color: "#2563eb", label: "Good password" },
-          { width: "100%", color: "#059669", label: "Strong password" }
+          { width: "25%", color: "#983e3e", label: "Weak — use 6+ characters" },
+          { width: "50%", color: "#94682c", label: "Fair — add numbers or uppercase" },
+          { width: "75%", color: "#b4693e", label: "Good password" },
+          { width: "100%", color: "#2e6a54", label: "Strong password" }
         ];
         const lvl = levels[Math.max(0, Math.min(3, score - 1))];
         bar.style.width = lvl.width;
@@ -376,23 +376,6 @@
         clearActiveSession();
         renderSessionBanner();
         showFeedback($("#login-feedback"), "info", "You have signed out of your local session.");
-      });
-    }
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduced) {
-      document.addEventListener("click", (e) => {
-        const btn = e.target.closest(".btn");
-        if (!btn) return;
-        const circle = document.createElement("span");
-        const diameter = Math.max(btn.clientWidth, btn.clientHeight);
-        const rect = btn.getBoundingClientRect();
-        circle.className = "ripple-circle";
-        circle.style.width = circle.style.height = `${diameter}px`;
-        circle.style.left = `${e.clientX - rect.left - diameter / 2}px`;
-        circle.style.top = `${e.clientY - rect.top - diameter / 2}px`;
-        btn.appendChild(circle);
-        setTimeout(() => circle.remove(), 580);
       });
     }
   });

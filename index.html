@@ -11,18 +11,23 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   />
+  <meta name="view-transition" content="same-origin" />
   <link rel="stylesheet" href="css/landing.css" />
 </head>
 <body>
-  <!-- Smooth Page Loader -->
+  <!-- Minimal Logo-Mark Page Loader -->
   <div class="page-loader" id="landing-loader" aria-hidden="true">
-    <div class="loader-inner">
-      <div class="loader-spinner"></div>
-      <strong>SwiftRoute</strong>
-      <small>Preparing logistics network...</small>
+    <div class="loader-mark">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+        <path d="M15 18H9" />
+        <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+        <circle cx="17" cy="18" r="2" />
+        <circle cx="7" cy="18" r="2" />
+      </svg>
     </div>
   </div>
 
@@ -181,14 +186,16 @@
 
         <!-- Logistics Network Visual -->
         <div class="hero-visual reveal" data-delay="120" id="hero-visual-parallax">
-          <!-- Floating Animated Delivery Badges -->
+          <!-- Floating Subtle Status Chips -->
           <div class="float-badge float-badge-top" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-            <span>Insured Parcels</span>
+            <span class="float-dot float-dot-transit"></span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            <span>In Transit</span>
           </div>
           <div class="float-badge float-badge-bottom" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
-            <span>5 Active Vehicles</span>
+            <span class="float-dot float-dot-delivered"></span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>Delivered</span>
           </div>
           <div class="hero-scene glass-card tilt-card">
             <div class="scene-header">
@@ -202,30 +209,20 @@
               </span>
             </div>
 
-            <!-- Vector Route Network + Delivery Vehicle + Packages + Pins -->
+            <!-- Clean Vector Route Network + Travelling Route Dot -->
             <div class="scene-map">
               <svg viewBox="0 0 540 310" class="hero-svg" role="img" aria-label="Digital logistics route network connecting Mumbai, Thane, Nashik, Pune, and Panvel">
                 <defs>
                   <linearGradient id="heroArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#60A5FA" />
-                    <stop offset="50%" stop-color="#93C5FD" />
-                    <stop offset="100%" stop-color="#3B82F6" />
+                    <stop offset="0%" stop-color="#C98258" stop-opacity="0.7" />
+                    <stop offset="50%" stop-color="#D7A17E" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="#B4693E" stop-opacity="0.85" />
                   </linearGradient>
-                  <linearGradient id="truckBody" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#3B82F6" />
-                    <stop offset="100%" stop-color="#1D4ED8" />
-                  </linearGradient>
-                  <filter id="pinGlow" x="-40%" y="-40%" width="180%" height="180%">
-                    <feGaussianBlur stdDeviation="5" result="blur" />
-                    <feMerge>
-                      <feMergeNode in="blur" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
+                  <path id="corridorLoopPath" d="M 92 162 Q 185 245 316 238 Q 418 190 442 82 Q 312 34 196 76 Q 222 145 184 218 Q 118 208 92 162" />
                 </defs>
 
-                <!-- Subtle radar rings & coordinate grid -->
-                <g opacity="0.16" stroke="#93C5FD" stroke-width="1">
+                <!-- Subtle Coordinate Grid -->
+                <g opacity="0.14" stroke="#94A3B8" stroke-width="1">
                   <line x1="0" y1="78" x2="540" y2="78" stroke-dasharray="4 6" />
                   <line x1="0" y1="155" x2="540" y2="155" stroke-dasharray="4 6" />
                   <line x1="0" y1="232" x2="540" y2="232" stroke-dasharray="4 6" />
@@ -234,59 +231,44 @@
                   <line x1="405" y1="0" x2="405" y2="310" stroke-dasharray="4 6" />
                 </g>
 
-                <!-- Network Routes -->
-                <path d="M 92 162 Q 185 245 316 238" fill="none" stroke="rgba(147,197,253,0.28)" stroke-width="2.5" stroke-linecap="round" />
-                <path d="M 316 238 Q 418 190 442 82" fill="none" stroke="rgba(147,197,253,0.28)" stroke-width="2.5" stroke-linecap="round" />
-                <path d="M 442 82 Q 312 34 196 76" fill="none" stroke="rgba(147,197,253,0.28)" stroke-width="2.5" stroke-linecap="round" />
-                <path d="M 196 76 Q 222 145 184 218" fill="none" stroke="rgba(147,197,253,0.28)" stroke-width="2.5" stroke-linecap="round" />
-                <path d="M 184 218 Q 118 208 92 162" fill="none" stroke="rgba(147,197,253,0.28)" stroke-width="2.5" stroke-linecap="round" />
+                <!-- Corridor Ring -->
+                <use href="#corridorLoopPath" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="1.75" stroke-linecap="round" />
 
-                <!-- Animated Active Route Path -->
-                <path class="route-flow" d="M 92 162 Q 185 245 316 238 Q 418 190 442 82" fill="none" stroke="url(#heroArcGrad)" stroke-width="3" stroke-linecap="round" />
+                <!-- Thin Animated Active Route Line -->
+                <path class="route-flow" d="M 92 162 Q 185 245 316 238 Q 418 190 442 82" fill="none" stroke="url(#heroArcGrad)" stroke-width="2.2" stroke-linecap="round" />
 
-                <!-- Delivery Truck Illustration on Corridor -->
-                <g transform="translate(245, 198)" class="floating-truck">
-                  <rect x="-32" y="-20" width="64" height="36" rx="8" fill="#0F2347" stroke="rgba(147,197,253,0.45)" stroke-width="1.2" />
-                  <g transform="translate(-18, -11)">
-                    <rect x="0" y="2" width="21" height="14" rx="2.5" fill="url(#truckBody)" />
-                    <path d="M21 6h7l4 4v6h-11V6z" fill="#60A5FA" />
-                    <circle cx="7" cy="18" r="3" fill="#E2E8F0" />
-                    <circle cx="26" cy="18" r="3" fill="#E2E8F0" />
-                  </g>
-                </g>
+                <!-- Travelling Route Dot Along Loop -->
+                <circle r="4.5" fill="#D7A17E" stroke="#FFFFFF" stroke-width="1.5" class="route-traveller">
+                  <animateMotion dur="14s" repeatCount="indefinite" rotate="auto">
+                    <mpath href="#corridorLoopPath" />
+                  </animateMotion>
+                </circle>
 
-                <!-- Package Icon Node -->
-                <g transform="translate(318, 62)" class="floating-parcel">
-                  <rect x="-20" y="-18" width="40" height="36" rx="9" fill="#0F2347" stroke="rgba(147,197,253,0.45)" stroke-width="1.2" />
-                  <path d="M-9 -4 0 -9 9 -4v8L0 9l-9-5z" fill="#3B82F6" stroke="#DBEAFE" stroke-width="1.2" />
-                  <path d="M-9 -4 0 1 9 -4M0 1v8" fill="none" stroke="#DBEAFE" stroke-width="1.2" />
-                </g>
-
-                <!-- Location Pins -->
-                <g transform="translate(92,162)" filter="url(#pinGlow)">
-                  <circle r="14" fill="rgba(59,130,246,0.28)" />
-                  <circle r="6.5" fill="#60A5FA" stroke="#FFFFFF" stroke-width="2" />
-                  <text y="26" text-anchor="middle" class="svg-hub-label">Mumbai</text>
+                <!-- Location Nodes -->
+                <g transform="translate(92,162)">
+                  <circle r="11" fill="rgba(180,105,62,0.22)" />
+                  <circle r="5.5" fill="#C98258" stroke="#FFFFFF" stroke-width="1.8" />
+                  <text y="25" text-anchor="middle" class="svg-hub-label">Mumbai</text>
                 </g>
                 <g transform="translate(196,76)">
-                  <circle r="11" fill="rgba(59,130,246,0.22)" />
-                  <circle r="5.5" fill="#93C5FD" stroke="#FFFFFF" stroke-width="1.8" />
-                  <text y="-16" text-anchor="middle" class="svg-hub-label">Thane</text>
+                  <circle r="10" fill="rgba(148,163,184,0.2)" />
+                  <circle r="5" fill="#CBD5E1" stroke="#FFFFFF" stroke-width="1.6" />
+                  <text y="-15" text-anchor="middle" class="svg-hub-label">Thane</text>
                 </g>
                 <g transform="translate(442,82)">
-                  <circle r="12" fill="rgba(59,130,246,0.24)" />
-                  <circle r="6" fill="#60A5FA" stroke="#FFFFFF" stroke-width="2" />
-                  <text y="-18" text-anchor="middle" class="svg-hub-label">Nashik</text>
+                  <circle r="11" fill="rgba(180,105,62,0.2)" />
+                  <circle r="5.5" fill="#C98258" stroke="#FFFFFF" stroke-width="1.8" />
+                  <text y="-17" text-anchor="middle" class="svg-hub-label">Nashik</text>
                 </g>
                 <g transform="translate(316,238)">
-                  <circle r="12" fill="rgba(59,130,246,0.24)" />
-                  <circle r="6" fill="#60A5FA" stroke="#FFFFFF" stroke-width="2" />
-                  <text y="26" text-anchor="middle" class="svg-hub-label">Pune</text>
+                  <circle r="11" fill="rgba(180,105,62,0.2)" />
+                  <circle r="5.5" fill="#C98258" stroke="#FFFFFF" stroke-width="1.8" />
+                  <text y="25" text-anchor="middle" class="svg-hub-label">Pune</text>
                 </g>
                 <g transform="translate(184,218)">
-                  <circle r="10" fill="rgba(59,130,246,0.2)" />
-                  <circle r="5" fill="#93C5FD" stroke="#FFFFFF" stroke-width="1.8" />
-                  <text y="24" text-anchor="middle" class="svg-hub-label">Panvel</text>
+                  <circle r="9" fill="rgba(148,163,184,0.2)" />
+                  <circle r="4.5" fill="#CBD5E1" stroke="#FFFFFF" stroke-width="1.6" />
+                  <text y="23" text-anchor="middle" class="svg-hub-label">Panvel</text>
                 </g>
               </svg>
             </div>

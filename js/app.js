@@ -1535,9 +1535,9 @@
     // 1) Revenue by Payment Mode Chart
     const payments = getRows("Payments");
     const modes = [
-      { key: "Cash", color: "#1d4ed8" },
-      { key: "UPI", color: "#3b82f6" },
-      { key: "Card", color: "#60a5fa" }
+      { key: "Cash", color: "#151e30" },
+      { key: "UPI", color: "#b4693e" },
+      { key: "Card", color: "#64748b" }
     ];
     const modeTotals = modes.map((m) => ({
       ...m,
@@ -1573,9 +1573,9 @@
             return `
               <g class="chart-bar">
                 <title>${m.key}: ${formatINR(m.amount)} (${pct}%)</title>
-                <rect x="${x}" y="${y}" width="${barWidth}" height="${h}" rx="10" fill="${m.color}" />
-                <text x="${x + barWidth / 2}" y="${y - 8}" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#0b1b3b">${formatINR(m.amount)}</text>
-                <text x="${x + barWidth / 2}" y="${chartBottom + 20}" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600" fill="#334155">${m.key} (${pct}%)</text>
+                <rect x="${x}" y="${y}" width="${barWidth}" height="${h}" rx="8" fill="${m.color}" />
+                <text x="${x + barWidth / 2}" y="${y - 8}" text-anchor="middle" font-family="Manrope, sans-serif" font-size="12" font-weight="700" fill="#151e30">${formatINR(m.amount)}</text>
+                <text x="${x + barWidth / 2}" y="${chartBottom + 20}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#334155">${m.key} (${pct}%)</text>
               </g>
             `;
           })
@@ -1619,9 +1619,9 @@
           return `
             <g class="chart-bar" data-chart-courier="${r.courier_id}">
               <title>#${r.courier_id}: ${escapeHtml(r.source_city)} → ${escapeHtml(r.destination_city)} (${r.distance} km)</title>
-              <text x="8" y="${y + 15}" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600" fill="#334155">${escapeHtml(r.source_city)} → ${escapeHtml(r.destination_city)}</text>
-              <rect x="${labelX}" y="${y}" width="${w}" height="${barH}" rx="7" fill="#2563eb" opacity="${0.72 + idx * 0.06}" />
-              <text x="${labelX + w + 8}" y="${y + 15}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#0b1b3b">${r.distance} km</text>
+              <text x="8" y="${y + 15}" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#334155">${escapeHtml(r.source_city)} → ${escapeHtml(r.destination_city)}</text>
+              <rect x="${labelX}" y="${y}" width="${w}" height="${barH}" rx="6" fill="#b4693e" opacity="${0.7 + idx * 0.07}" />
+              <text x="${labelX + w + 8}" y="${y + 15}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#151e30">${r.distance} km</text>
             </g>
           `;
         })
@@ -1632,7 +1632,7 @@
       });
     }
     if (routesLegend) {
-      routesLegend.innerHTML = `<span class="legend-chip"><span class="legend-swatch" style="background:#2563eb"></span>Click any corridor bar to inspect its live shipment dossier</span>`;
+      routesLegend.innerHTML = `<span class="legend-chip"><span class="legend-swatch" style="background:#b4693e"></span>Click any corridor bar to inspect its live shipment dossier</span>`;
     }
 
     // 3) Recent Shipments & Delivery Status Table
@@ -1672,7 +1672,7 @@
   function initMicroInteractions() {
     const loader = $("#page-loader");
     if (loader) {
-      setTimeout(() => loader.classList.add("is-done"), 220);
+      setTimeout(() => loader.classList.add("is-done"), 240);
     }
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1682,27 +1682,13 @@
           const rect = card.getBoundingClientRect();
           const x = (e.clientX - rect.left) / rect.width - 0.5;
           const y = (e.clientY - rect.top) / rect.height - 0.5;
-          card.style.transform = `perspective(900px) rotateY(${(x * 4).toFixed(2)}deg) rotateX(${(-y * 4).toFixed(2)}deg) translateY(-2px)`;
+          card.style.transform = `perspective(900px) rotateY(${(x * 3.2).toFixed(2)}deg) rotateX(${(-y * 3.2).toFixed(2)}deg) translateY(-2px)`;
         });
         card.addEventListener("mouseleave", () => {
           card.style.transform = "";
         });
       });
     }
-
-    document.addEventListener("click", (e) => {
-      const btn = e.target.closest(".btn");
-      if (!btn || reduced) return;
-      const circle = document.createElement("span");
-      const diameter = Math.max(btn.clientWidth, btn.clientHeight);
-      const rect = btn.getBoundingClientRect();
-      circle.className = "ripple-circle";
-      circle.style.width = circle.style.height = `${diameter}px`;
-      circle.style.left = `${e.clientX - rect.left - diameter / 2}px`;
-      circle.style.top = `${e.clientY - rect.top - diameter / 2}px`;
-      btn.appendChild(circle);
-      setTimeout(() => circle.remove(), 580);
-    });
   }
 
   // --------------------------------------------------------------------------
